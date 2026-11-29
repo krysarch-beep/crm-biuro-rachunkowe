@@ -62,6 +62,21 @@ aktywacji środowiska (którą PowerShell często blokuje).
   `obligations/migrations/0002_initial_templates.py`. Generowanie ręczne:
   `.\.venv\Scripts\python.exe manage.py generate_deadlines`.
 
+### Produkcja (od etapu 5)
+
+Ten sam komputer jest serwerem biura, ale produkcja jest **oddzielona** od pracy deweloperskiej:
+
+- Folder roboczy (tu pracujemy): `C:\crm kurs`, baza demo `%USERPROFILE%\crm-dane-dev`.
+- Produkcja: program `C:\crm-aplikacja` (klon Git tego repozytorium, gałąź `main`),
+  dane `C:\crm-dane` (prawdziwa baza — **nie czytać i nie zmieniać bez wyraźnej prośby właściciela**).
+- Na produkcję trafia tylko to, co jest zacommitowane w `main` — aktualizuje ją właściciel
+  skryptem `scripts\aktualizuj.ps1` (sam robi kopię przed migracją). Nie commituj do `main`
+  rzeczy niesprawdzonych.
+- Serwer: `manage.py serve` (Waitress) w zadaniu Harmonogramu „CRM - serwer”; kopia:
+  `manage.py backup` w zadaniu „CRM - kopia zapasowa”. Logi: `C:\crm-dane\logi\crm.log`.
+- Instrukcja dla właściciela: `docs\instrukcja_wlasciciela.md` — aktualizuj przy zmianach skryptów.
+- Skrypty `.ps1` zapisuj w UTF-8 **z BOM** (PowerShell 5.1 inaczej psuje polskie znaki).
+
 ## Struktura projektu (docelowa)
 
 ```

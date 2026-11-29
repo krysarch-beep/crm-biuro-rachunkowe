@@ -17,6 +17,17 @@
       <div class="display-6">{{ absences|length }}</div></div></a></div>
 </div>
 
+{% if not backup %}
+<div class="alert alert-danger">Nie ma jeszcze żadnej kopii zapasowej bazy. Zobacz instrukcję: „Kopia zapasowa”.</div>
+{% elif backup.stale or backup.external_error or not backup.external_file %}
+<div class="alert alert-warning">
+  Ostatnia kopia zapasowa: <strong>{{ backup.created_at|date:"d.m.Y H:i" }}</strong>{% if backup.stale %} — <strong>starsza niż 2 dni</strong>{% endif %}.
+  {% if backup.external_error %}Kopia na dysk USB nie powiodła się: {{ backup.external_error }}{% elif not backup.external_file %}Kopia jest tylko na tym komputerze (brak dysku USB w konfiguracji).{% endif %}
+</div>
+{% else %}
+<p class="small text-success mb-3">✓ Ostatnia kopia zapasowa: {{ backup.created_at|date:"d.m.Y H:i" }}, także na dysku USB.</p>
+{% endif %}
+
 <h2 class="h5">Obciążenie zespołu</h2>
 {% include "tasks/_workload_table.html" %}
 

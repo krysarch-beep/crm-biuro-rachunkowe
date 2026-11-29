@@ -115,12 +115,25 @@ MVP 5 i 6), sprawdzone w przeglądarce. Zaakceptowane przez właściciela 2026-1
 
 ## Etap 5 — Wdrożenie w biurze i pilotaż
 
-- [ ] Instalacja na komputerze-serwerze skryptem; autostart po uruchomieniu Windows.
-- [ ] Reguła zapory (tylko sieć prywatna), sprawdzenie dostępu z 6 stanowisk.
-- [ ] Nocna kopia zapasowa na drugi nośnik + **próbne odtworzenie**.
-- [ ] Instrukcja dla właściciela: start/stop, kopia, odtworzenie, aktualizacja, dodanie użytkownika.
+Ustalenia (2026-11-29): serwerem jest komputer DESKTOP-5G8F3A6 (ten, na którym trwają prace),
+kopie na dysk USB, komputer wyłączany po pracy → kopia codziennie o 15:00 i 10 min po starcie.
+
+Po stronie Claude (gotowe, sprawdzone próbą na danych testowych):
+
+- [x] Skrypt instalacyjny `scripts/instaluj.ps1` (Waitress + WhiteNoise, autostart w Harmonogramie zadań).
+- [x] Reguła zapory tylko dla sieci prywatnej (w skrypcie) + kontrola profilu sieci.
+- [x] Kopia zapasowa (lokalnie + USB, spójność, retencja 30 dni / 12 miesięcy, kopia programu)
+      i odtwarzanie (`scripts/odtworz_kopie.ps1`, tryb próbny `-TylkoSprawdz`); stan kopii na pulpicie właściciela.
+- [x] Instrukcja dla właściciela: [docs/instrukcja_wlasciciela.md](docs/instrukcja_wlasciciela.md).
+- [x] Jednostronicowa ściąga: [docs/sciaga_dla_zespolu.md](docs/sciaga_dla_zespolu.md).
+
+Po stronie właściciela:
+
+- [ ] Dysk USB przeznaczony tylko na kopie (obecny dysk E: to pendrive instalacyjny Windows).
+- [ ] Uruchomienie `instaluj.ps1` jako administrator; sprawdzenie dostępu z 6 stanowisk.
+- [ ] **Próbne odtworzenie** kopii na serwerze (`odtworz_kopie.ps1 -TylkoSprawdz`).
 - [ ] Konta pracowników, import prawdziwych klientów, zatwierdzenie obowiązków dla każdego klienta.
-- [ ] Krótkie szkolenie zespołu (ok. 1 godz.) + jednostronicowa ściąga.
+- [ ] Krótkie szkolenie zespołu (ok. 1 godz.) na podstawie ściągi.
 - [ ] **Pilotaż: jeden pełny miesiąc równolegle z dotychczasowym Excelem.**
 - [ ] Zebranie uwag zespołu → lista poprawek → poprawki.
 

@@ -16,7 +16,7 @@ def _load_env_file(path: Path) -> None:
     """Wczytuje proste wpisy KLUCZ=wartość z pliku .env (bez nadpisywania istniejących)."""
     if not path.exists():
         return
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():  # -sig: plik z BOM (PowerShell)
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -66,10 +66,12 @@ INSTALLED_APPS = [
     "obligations",
     "documents",
     "tasks",
+    "maintenance",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -151,8 +153,43 @@ FORMAT_MODULE_PATH = ["config.formats"]
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = DATA_DIR / "staticfiles"
+STATIC_ROOT.mkdir(exist_ok=True)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 # Pliki tymczasowe importu (zawierają dane klientów, więc też poza projektem).
 IMPORT_TMP_DIR = DATA_DIR / "import_tmp"
 
 MESSAGE_TAGS = {40: "danger"}  # messages.ERROR → klasa Bootstrapa "alert-danger"
+
+# --- Serwer produkcyjny, kopie zapasowe, logi ------------------------------------------------
+CRM_PORT = int(os.environ.get("CRM_PORT", "8000"))
+# Folder na dysku zewnętrznym (USB), na który trafia kopia; pusty = tylko kopia lokalna.
+BACKUP_EXTERNAL_DIR = os.environ.get("CRM_BACKUP_DIR", "").strip()
+BACKUP_LOCAL_DIR = DATA_DIR / "kopie"
+LOG_DIR = DATA_DIR / "logi"
+LOG_DIR.mkdir(exist_ok=True)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
+    "handlers": {
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": LOG_DIR / "crm.log",
+            "maxBytes": 2 * 1024 * 1024,
+            "backupCount": 5,
+            "encoding": "utf-8",
+            "formatter": "plain",
+        },
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+    },
+    "root": {"handlers": ["file", "console"], "level": "WARNING"},
+    "loggers": {
+        "crm": {"level": "INFO"},
+        "waitress": {"level": "INFO"},
+    },
+}

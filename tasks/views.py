@@ -13,6 +13,7 @@ from audit.services import log_create, log_update, snapshot
 from clients.models import Client
 from documents.models import MonthlyRecord
 from documents.services import late_records
+from maintenance.backup import read_status
 from obligations.models import Deadline
 
 from . import services
@@ -125,6 +126,9 @@ def owner_dashboard(request):
         groups.setdefault(d.effective_responsible, []).append(d)
     overdue_tasks = Task.objects.open().filter(due_date__lt=today).select_related("assigned_to", "client")
     late_docs = late_records(MonthlyRecord.objects.all(), today)
+    backup = read_status()
+    if backup:
+        backup["stale"] = (timezone.localtime().replace(tzinfo=None) - backup["created_at"]).days >= 2
     return render(request, "tasks/owner_dashboard.html", {
         "today": today,
         "groups": sorted(groups.items(), key=lambda item: -len(item[1])),
@@ -134,6 +138,7 @@ def owner_dashboard(request):
         "late_docs_count": len(late_docs),
         "absences": Absence.objects.active().filter(end__gte=today).select_related("user").order_by("start")[:10],
         "visible_client_ids": visible_client_ids(request.user),
+        "backup": backup,
     })
 
 
