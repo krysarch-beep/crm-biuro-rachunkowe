@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="col-md-8 col-lg-6">
+  <h1 class="h3 mb-1">{{ title }}</h1>
+  <p class="text-muted">Klient: <a href="{% url 'clients:detail_tab' client.pk 'umowy' %}">{{ client }}</a></p>
+  <form method="post" enctype="multipart/form-data" class="form-section" novalidate>{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    <button class="btn btn-primary" type="submit">Zapisz</button>
+    <a class="btn btn-link" href="{% url 'clients:detail_tab' client.pk 'umowy' %}">Anuluj</a>
+  </form>
+  <p class="small text-muted">Skany przyjmowane są tylko jako PDF. Pliki leżą poza programem i otwierają je wyłącznie osoby,
+    które mają dostęp do tego klienta.</p>
+</div>
+{% endblock %}

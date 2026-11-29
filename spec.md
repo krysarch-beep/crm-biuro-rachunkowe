@@ -227,6 +227,15 @@ Doprecyzowanie działania (etap 4):
 - Kontrola przy odejściu pracownika: lista pełnomocnictw, w których jest pełnomocnikiem.
 - Widok braków: klienci bez aktywnej umowy lub bez UPL-1.
 
+Doprecyzowanie działania (etap 6):
+
+- Umów i pełnomocnictw się nie usuwa: umowę kończy data rozwiązania, pełnomocnictwo — data
+  odwołania. Status „wygasłe” wynika z daty ważności.
+- Skany tylko w PDF (sprawdzana zawartość pliku), do 15 MB; przechowywane poza programem,
+  otwierane wyłącznie przez osoby z dostępem do klienta. Zastąpiony skan nie jest kasowany.
+- Alerty 60/30 dni: na pulpicie właściciela (wszyscy klienci) i na „Moim dniu” opiekuna klienta.
+- Kopia zapasowa na dysk USB obejmuje także skany.
+
 ### 4.7 Rozliczanie usług biura (etap 7, tylko właściciel)
 
 - Stawka ryczałtu miesięcznego netto per klient, z historią zmian (obowiązuje od daty).

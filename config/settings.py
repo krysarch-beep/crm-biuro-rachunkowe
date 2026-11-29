@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "documents",
     "tasks",
     "maintenance",
+    "contracts",
 ]
 
 MIDDLEWARE = [
@@ -158,6 +159,11 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+
+# Skany umów i pełnomocnictw — poza projektem, pobierane tylko przez widok sprawdzający uprawnienia
+# (celowo bez MEDIA_URL: plików nie da się otworzyć bezpośrednim adresem).
+MEDIA_ROOT = DATA_DIR / "zalaczniki"
+MAX_SCAN_SIZE = 15 * 1024 * 1024
 
 # Pliki tymczasowe importu (zawierają dane klientów, więc też poza projektem).
 IMPORT_TMP_DIR = DATA_DIR / "import_tmp"

@@ -1,0 +1,16 @@
+<table class="table table-sm table-hover bg-white border">
+  <thead><tr><th>Wygasa</th><th>Za ile dni</th><th>Klient</th><th>Co</th><th>Pełnomocnik</th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr>
+      <td class="text-nowrap {% if i.urgent %}text-danger fw-bold{% endif %}">{{ i.end|date:"d.m.Y" }}</td>
+      <td><span class="badge {% if i.urgent %}text-bg-danger{% else %}text-bg-warning{% endif %}">{% if i.days_left == 0 %}dziś{% else %}{{ i.days_left }} dni{% endif %}</span></td>
+      <td><a href="{% url 'clients:detail_tab' i.client.pk 'umowy' %}">{{ i.client }}</a></td>
+      <td>{{ i.kind }}: {{ i.obj }}</td>
+      <td>{% if i.kind == "pełnomocnictwo" %}{{ i.obj.proxy|default:"—" }}{% else %}—{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-muted text-center py-3">Nic nie wygasa w ciągu 60 dni.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

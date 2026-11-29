@@ -37,6 +37,7 @@ class BackupResult:
     external_file: str = ""
     external_error: str = ""
     code_bundle: str = ""
+    attachments_copied: int = 0
     size_bytes: int = 0
     counts: dict = field(default_factory=dict)
 
@@ -152,6 +153,7 @@ def make_backup(external_dir: str | None = None, now: datetime.datetime | None =
             result.external_file = str(target_dir / name)
             apply_retention(target_dir, now)
             result.code_bundle = bundle_code(target_dir)
+            result.attachments_copied = mirror_files(Path(settings.MEDIA_ROOT), target_dir / "zalaczniki")
         except OSError as exc:
             result.external_error = str(exc)
             logger.warning("Kopia na dysk zewnętrzny nie powiodła się: %s", exc)
@@ -160,8 +162,25 @@ def make_backup(external_dir: str | None = None, now: datetime.datetime | None =
     return result
 
 
+def mirror_files(source: Path, target: Path) -> int:
+    """Dokopiowuje nowe lub zmienione pliki (skany). Niczego nie usuwa w miejscu docelowym."""
+    if not source.exists():
+        return 0
+    copied = 0
+    for path in source.rglob("*"):
+        if not path.is_file():
+            continue
+        destination = target / path.relative_to(source)
+        if destination.exists() and destination.stat().st_size == path.stat().st_size:
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+        copied += 1
+    return copied
+
+
 def bundle_code(target_dir: Path) -> str:
-    """Kopia programu (repozytorium Git) jako jeden plik — do odtworzenia po awarii komputera.
+    r"""Kopia programu (repozytorium Git) jako jeden plik — do odtworzenia po awarii komputera.
 
     Odtworzenie:  git clone E:\crm-kopie\crm-program.bundle "C:\crm kurs"
     Błąd nie przerywa kopii bazy (zwraca pusty napis i zapisuje ostrzeżenie w logu).

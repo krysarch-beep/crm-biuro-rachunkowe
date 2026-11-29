@@ -24,6 +24,7 @@ class Command(BaseCommand):
         self.stdout.write(f"Zawartość: {counts}")
         if result.external_file:
             self.stdout.write(self.style.SUCCESS(f"Kopia na dysku zewnętrznym: {result.external_file}"))
+            self.stdout.write(f"Skany dokopiowane na dysk zewnętrzny: {result.attachments_copied}")
             if result.code_bundle:
                 self.stdout.write(self.style.SUCCESS(f"Kopia programu: {result.code_bundle}"))
         elif result.external_error:

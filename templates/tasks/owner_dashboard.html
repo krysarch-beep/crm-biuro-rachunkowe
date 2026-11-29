@@ -51,5 +51,8 @@
 <h2 class="h5 mt-4">Nieobecności</h2>
 <ul>{% for a in absences %}<li>{{ a }}{% if a.note %} — {{ a.note }}{% endif %}</li>{% endfor %}</ul>
 {% endif %}
-<p class="text-muted small mt-4">Wygasające umowy i pełnomocnictwa pojawią się tu w etapie 6, należności za usługi — w etapie 7.</p>
+<h2 class="h5 mt-4">Wygasające umowy i pełnomocnictwa (60 dni) <span class="badge text-bg-warning">{{ expiring|length }}</span></h2>
+{% include "contracts/_expiring_table.html" with items=expiring %}
+<p class="small"><a href="{% url 'contracts:missing' %}">Klienci bez aktywnej umowy lub UPL-1 →</a></p>
+<p class="text-muted small mt-4">Należności za usługi pojawią się tu w etapie 7.</p>
 {% endblock %}

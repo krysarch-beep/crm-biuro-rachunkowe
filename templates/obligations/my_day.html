@@ -21,4 +21,9 @@
 
 <h2 class="h5 mt-4">Moi klienci bez kompletu dokumentów po umówionym dniu <span class="badge text-bg-warning">{{ late_documents|length }}</span></h2>
 {% include "documents/_late_table.html" with records=late_documents %}
+
+{% if expiring %}
+<h2 class="h5 mt-4">Wygasające umowy i pełnomocnictwa moich klientów <span class="badge text-bg-warning">{{ expiring|length }}</span></h2>
+{% include "contracts/_expiring_table.html" with items=expiring %}
+{% endif %}
 {% endblock %}

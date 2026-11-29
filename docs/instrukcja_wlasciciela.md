@@ -62,6 +62,7 @@ przepisz: **Zespół → Przepisanie klientów**.
 
 Robi się **sama**: codziennie o 15:00 oraz 10 minut po każdym włączeniu komputera.
 Kopia trafia na dysk komputera (`C:\crm-dane\kopie`) i na dysk USB (`E:\crm-kopie`).
+Na dysk USB trafiają też skany umów i pełnomocnictw (`E:\crm-kopie\zalaczniki`) oraz kopia programu.
 Przechowywane są kopie z ostatnich 30 dni i po jednej z każdego z 12 ostatnich miesięcy.
 
 **Stan kopii widać na Pulpicie właściciela** (Zespół → Pulpit właściciela). Żółty lub czerwony

@@ -1,0 +1,67 @@
+{% if not has_active_contract or not has_active_upl1 %}
+<div class="alert alert-warning small">
+  {% if not has_active_contract %}Klient nie ma aktywnej umowy.{% endif %}
+  {% if not has_active_upl1 %}Brak aktywnego pełnomocnictwa UPL-1.{% endif %}
+</div>
+{% endif %}
+<div class="row">
+  <div class="col-xl-6">
+    <div class="d-flex align-items-center mb-2">
+      <h2 class="h6 text-uppercase text-muted me-auto mb-0">Umowy</h2>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'contracts:contract_create' client.pk %}">+ Nowa umowa</a>
+    </div>
+    {% for c in contracts %}
+    <div class="form-section {% if not c.active %}text-muted{% endif %}">
+      <div class="d-flex align-items-start">
+        <div class="me-auto">
+          <strong>{{ c.kind }}</strong>
+          {% if c.active %}<span class="badge text-bg-success">aktywna</span>{% else %}<span class="badge text-bg-secondary">nieaktywna</span>{% endif %}
+          <div class="small">zawarta {{ c.signed_on|date:"d.m.Y" }} ·
+            {% if c.valid_to %}do {{ c.valid_to|date:"d.m.Y" }}{% else %}na czas nieokreślony{% endif %}
+            {% if c.notice_period %} · wypowiedzenie: {{ c.notice_period }}{% endif %}
+            {% if c.terminated_on %} · <span class="text-danger">rozwiązana z dniem {{ c.terminated_on|date:"d.m.Y" }}</span>{% endif %}</div>
+          {% if c.notes %}<div class="small text-muted">{{ c.notes }}</div>{% endif %}
+        </div>
+        <div class="text-nowrap">
+          {% if c.scan %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'contracts:scan' 'umowa' c.pk %}" target="_blank">📄 skan</a>{% endif %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'contracts:contract_edit' client.pk c.pk %}">Edytuj</a>
+        </div>
+      </div>
+      <div class="mt-2 small">
+        {% for a in c.annexes.all %}
+        <div class="border-top py-1">Aneks z {{ a.signed_on|date:"d.m.Y" }}: {{ a.description }}
+          {% if a.scan %}<a href="{% url 'contracts:scan' 'aneks' a.pk %}" target="_blank">📄 skan</a>{% endif %}</div>
+        {% endfor %}
+        <a href="{% url 'contracts:annex_add' client.pk c.pk %}">+ dodaj aneks</a>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted small">Brak umów.</p>
+    {% endfor %}
+  </div>
+  <div class="col-xl-6">
+    <div class="d-flex align-items-center mb-2">
+      <h2 class="h6 text-uppercase text-muted me-auto mb-0">Pełnomocnictwa i uprawnienia</h2>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'contracts:poa_create' client.pk %}">+ Nowe pełnomocnictwo</a>
+    </div>
+    <table class="table table-sm bg-white border">
+      <thead><tr><th>Rodzaj</th><th>Pełnomocnik</th><th>Złożono</th><th>Ważne do</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for p in poas %}
+        <tr class="{% if p.current_status != 'aktywne' %}text-muted{% endif %}">
+          <td>{{ p.get_kind_display }}{% if p.description %}<div class="small text-muted">{{ p.description }}</div>{% endif %}</td>
+          <td>{{ p.proxy|default:"—" }}</td>
+          <td>{{ p.filed_on|date:"d.m.Y"|default:"—" }}</td>
+          <td>{{ p.valid_until|date:"d.m.Y"|default:"bezterminowo" }}</td>
+          <td><span class="badge {% if p.current_status == 'aktywne' %}text-bg-success{% elif p.current_status == 'wygasłe' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ p.current_status }}</span></td>
+          <td class="text-nowrap">{% if p.scan %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'contracts:scan' 'pelnomocnictwo' p.pk %}" target="_blank">📄</a>{% endif %}
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'contracts:poa_edit' client.pk p.pk %}">Edytuj</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-muted text-center py-3">Brak pełnomocnictw.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="small text-muted">Niczego się nie usuwa: zakończoną umowę oznacz datą rozwiązania, pełnomocnictwo — datą odwołania.</p>
+  </div>
+</div>

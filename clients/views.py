@@ -16,7 +16,7 @@ TABS = [
     ("dane", "Dane", None, False),
     ("terminy", "Terminy", None, False),
     ("dokumenty", "Dokumenty", None, False),
-    ("umowy", "Umowy i pełnomocnictwa", 6, False),
+    ("umowy", "Umowy i pełnomocnictwa", None, False),
     ("rozliczenia", "Rozliczenia", 7, True),
     ("notatki", "Notatki", None, False),
     ("historia", "Historia zmian", None, False),
@@ -97,6 +97,10 @@ def client_detail(request, pk, tab="dane"):
         from documents.views import client_documents_context
 
         context.update(client_documents_context(client))
+    elif tab == "umowy":
+        from contracts.views import client_contracts_context
+
+        context.update(client_contracts_context(client))
     elif tab == "historia":
         context["entries"] = client.audit_entries.select_related("user")[:300]
     return render(request, "clients/client_detail.html", context)

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Pełnomocnictwa pracownika{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Pełnomocnictwa pracownika</h1>
+<p class="text-muted small">Kontrola przy odejściu pracownika: aktywne pełnomocnictwa i uprawnienia, w których jest pełnomocnikiem —
+  do odwołania lub przeniesienia na inną osobę.</p>
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-md-4">
+    <label class="form-label" for="f-user">Pracownik</label>
+    <select class="form-select" id="f-user" name="pracownik" onchange="this.form.submit()">
+      <option value="">— wybierz —</option>
+      {% for u in users %}<option value="{{ u.pk }}" {% if selected and selected.pk == u.pk %}selected{% endif %}>{{ u }}{% if not u.is_active %} (nieaktywny){% endif %}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+{% if selected %}
+<table class="table table-sm table-hover bg-white border">
+  <thead><tr><th>Klient</th><th>Rodzaj</th><th>Złożono</th><th>Ważne do</th><th>Opiekun klienta</th><th></th></tr></thead>
+  <tbody>
+  {% for p in powers %}
+    <tr>
+      <td>{{ p.client }}</td>
+      <td>{{ p }}</td>
+      <td>{{ p.filed_on|date:"d.m.Y"|default:"—" }}</td>
+      <td>{{ p.valid_until|date:"d.m.Y"|default:"bezterminowo" }}</td>
+      <td>{{ p.client.primary_owner }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{% url 'contracts:poa_edit' p.client.pk p.pk %}">Otwórz</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-muted text-center py-3">{{ selected }} nie jest pełnomocnikiem w żadnym aktywnym pełnomocnictwie.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

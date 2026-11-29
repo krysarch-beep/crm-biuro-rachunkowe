@@ -175,6 +175,28 @@ class Command(BaseCommand):
                                 due_date=today - datetime.timedelta(days=1), assigned_to=users["bkowal"],
                                 client=by_short.get("Fizjo Fikcja"), created_by=users["bkowal"])
 
+        # Umowy i pełnomocnictwa: część wygasa wkrótce, części brakuje (tylko przy pierwszym uruchomieniu).
+        from contracts.models import Contract, PowerOfAttorney
+
+        if not Contract.objects.exists():
+            for idx, client in enumerate(Client.objects.filter(nip__in=[demo_nip(c[2]) for c in DEMO_CLIENTS]).order_by("nip")):
+                if idx == 3:
+                    continue  # klient bez umowy — pojawi się w „Brakach”
+                Contract.objects.create(
+                    client=client, signed_on=client.cooperation_start or datetime.date(2022, 1, 1),
+                    valid_to=today + datetime.timedelta(days=25) if idx == 1 else None, notice_period="3 miesiące",
+                )
+                if idx != 5:  # klient bez UPL-1
+                    PowerOfAttorney.objects.create(
+                        client=client, kind=PowerOfAttorney.Kind.UPL1, proxy=client.primary_owner,
+                        filed_on=datetime.date(2023, 1, 15),
+                        valid_until=today + datetime.timedelta(days=50) if idx == 2 else None,
+                    )
+                PowerOfAttorney.objects.create(
+                    client=client, kind=PowerOfAttorney.Kind.ZUS_PEL, proxy=client.deputy,
+                    filed_on=datetime.date(2023, 2, 1),
+                )
+
         self.stdout.write(self.style.SUCCESS(
             f"Gotowe. Użytkowników demo: {len(users)}, nowych klientów: {created_clients}. "
             f"Hasło kont demo jest zapisane w pliku clients/management/commands/seed_demo.py."

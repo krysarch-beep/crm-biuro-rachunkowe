@@ -22,7 +22,14 @@
         <li class="nav-item"><a class="nav-link" href="{% url 'obligations:deadline_list' %}">Lista terminów</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'documents:table' %}">Dokumenty</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'tasks:list' %}">Zadania</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'clients:list' %}">Klienci</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Klienci</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'clients:list' %}">Lista klientów</a></li>
+            <li><a class="dropdown-item" href="{% url 'contracts:expiring' %}">Wygasające umowy i pełnomocnictwa</a></li>
+            <li><a class="dropdown-item" href="{% url 'contracts:missing' %}">Braki umów i UPL-1</a></li>
+          </ul>
+        </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Zespół</a>
           <ul class="dropdown-menu">
@@ -31,6 +38,7 @@
             <li><a class="dropdown-item" href="{% url 'tasks:owner_dashboard' %}">Pulpit właściciela</a></li>
             <li><a class="dropdown-item" href="{% url 'tasks:workload' %}">Obciążenie zespołu</a></li>
             <li><a class="dropdown-item" href="{% url 'tasks:reassign' %}">Przepisanie klientów</a></li>
+            <li><a class="dropdown-item" href="{% url 'contracts:proxy_list' %}">Pełnomocnictwa pracownika</a></li>
             {% endif %}
           </ul>
         </li>

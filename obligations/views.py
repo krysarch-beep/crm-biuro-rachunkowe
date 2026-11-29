@@ -47,6 +47,8 @@ def get_visible_deadline(user, pk) -> Deadline:
 
 def my_day(request):
     """Zaległe / na dziś / 7 dni: terminy i zadania ad hoc — własne i w zastępstwie."""
+    from clients.models import Client
+    from contracts.services import expiring
     from documents.views import dashboard_late_records
     from tasks.models import Task
     from tasks.services import substitution_deadlines, substitution_tasks
@@ -68,6 +70,7 @@ def my_day(request):
     return render(request, "obligations/my_day.html", {
         "today": today,
         "late_documents": dashboard_late_records(request.user, today),
+        "expiring": expiring(Client.objects.filter(primary_owner=request.user), today),
         "overdue": [i for i in items if i.due_date < today],
         "due_today": [i for i in items if i.due_date == today],
         "upcoming": [i for i in items if i.due_date > today],

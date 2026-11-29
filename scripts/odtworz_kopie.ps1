@@ -49,7 +49,9 @@ Stop-ScheduledTask -TaskName $ZadanieSerwer -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 3
 try {
     Write-Krok "Odtwarzam bazę"
-    Invoke-Manage restore $wybrana.FullName --tak
+    $skany = Join-Path $wybrana.DirectoryName "zalaczniki"
+    if (Test-Path $skany) { Invoke-Manage restore $wybrana.FullName --tak --zalaczniki $skany }
+    else { Invoke-Manage restore $wybrana.FullName --tak }
 } finally {
     Write-Krok "Uruchamiam serwer"
     Start-ScheduledTask -TaskName $ZadanieSerwer
