@@ -24,7 +24,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 | 3 | Dokumenty od klientów | ✔ |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ✔ |
 | 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ◐ (przygotowane; instalacja odłożona) |
-| 6 | Umowy i pełnomocnictwa | ◐ (do sprawdzenia przez właściciela) |
+| 6 | Umowy i pełnomocnictwa | ✔ |
 | 7 | Rozliczanie usług biura | ☐ |
 | 8 | Przegląd po 3 miesiącach, decyzja o dalszym rozwoju | ☐ |
 
@@ -164,7 +164,7 @@ pomyłką w danych, ale nie przed awarią lub kradzieżą komputera. Pulpit wła
 - [x] Lista pełnomocnictw pracownika (na wypadek odejścia).
 
 Stan 2026-11-29: wszystkie pozycje zrobione (zrobione na danych demo — instalacja w biurze odłożona),
-169 testów automatycznych przechodzi, sprawdzone w przeglądarce. **Czeka na sprawdzenie przez właściciela.**
+169 testów automatycznych przechodzi, sprawdzone w przeglądarce. Zaakceptowane przez właściciela 2026-11-29.
 
 ## Etap 7 — Rozliczanie usług biura
 
