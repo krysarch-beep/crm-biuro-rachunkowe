@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM biura rachunkowego — wersja 1.0</title>
+<meta name="description" content="Lokalny CRM dla małego biura rachunkowego: terminy, dokumenty, zespół, umowy i rozliczenia.">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #e3e6ec;
+    --accent: #1f5fbf; --accent-soft: #e8f0fc; --ok: #1d7a46;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171c; --card: #1c2027; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c323c;
+            --accent: #7aa7f0; --accent-soft: #1e2a3d; --ok: #5cc08a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 36px; border-bottom: 1px solid var(--line); }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent);
+         background: var(--accent-soft); padding: 3px 10px; border-radius: 99px; margin-bottom: 14px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 680px; margin: 0; }
+  .btns { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 9px 16px; border-radius: 8px; text-decoration: none;
+         font-weight: 600; border: 1px solid var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--card); }
+  section { padding: 36px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 22px; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { font-size: 16px; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  ul.check { list-style: none; padding: 0; margin: 0; }
+  ul.check li { padding: 6px 0 6px 26px; position: relative; }
+  ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line);
+          border-radius: 10px; overflow: hidden; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+  .done { color: var(--ok); font-weight: 600; }
+  .wip { color: var(--muted); }
+  code { font: 14px ui-monospace, Consolas, monospace; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+  a { color: var(--accent); }
+  footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="tag">Wersja 1.0 · listopad 2026</span>
+    <h1>CRM biura rachunkowego</h1>
+    <p class="lead">Jedno miejsce, w którym biuro widzi terminy klientów, brakujące dokumenty, podział pracy
+      w zespole, umowy i rozliczenia. Program działa lokalnie, na jednym komputerze w sieci biura,
+      bez chmury i bez wysyłania danych na zewnątrz.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/krysarch-beep/crm-biuro-rachunkowe">Kod na GitHub</a>
+      <a class="btn" href="https://github.com/krysarch-beep/crm-biuro-rachunkowe/releases/tag/v1.0">Wydanie v1.0</a>
+      <a class="btn" href="instrukcja_wlasciciela.html">Instrukcja właściciela</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>Co jest w programie</h2>
+    <div class="grid">
+      <div class="card"><h3>Kartoteka klientów</h3><p>Profil podatkowy (VAT, CIT, ryczałt, OSS/IOSS, rok obrotowy), osoby kontaktowe, notatki, import i eksport z Excela.</p></div>
+      <div class="card"><h3>Terminy i obowiązki</h3><p>Terminy wyliczane automatycznie z szablonów, z przesunięciem na dzień roboczy i świętami ruchomymi. Widok „Mój dzień”: zaległe, na dziś, na 7 dni.</p></div>
+      <div class="card"><h3>Dokumenty od klientów</h3><p>Karta miesiąca z listą kontrolną, monity, lista klientów spóźnionych z dokumentami.</p></div>
+      <div class="card"><h3>Zespół i zastępstwa</h3><p>Nieobecności, automatyczne przekazanie terminów zastępcy, obciążenie pracą, przepinanie klientów.</p></div>
+      <div class="card"><h3>Umowy i pełnomocnictwa</h3><p>Skany PDF, pilnowanie wygasających umów oraz brakujących pełnomocnictw (UPL-1, PPS-1 i inne).</p></div>
+      <div class="card"><h3>Rozliczanie usług biura</h3><p>Stawki ryczałtu z historią, naliczenia miesięczne, numery faktur i terminy płatności, zaległości. Moduł widzi tylko właściciel.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Zasady, na których zbudowano program</h2>
+    <ul class="check">
+      <li><strong>Pracownik widzi tylko swoich klientów</strong>, czyli tych, których jest opiekunem lub zastępcą. Uprawnienia są sprawdzane na serwerze w każdym widoku.</li>
+      <li><strong>Nic nie jest trwale usuwane:</strong> dane się archiwizuje, a każda zmiana trafia do dziennika zmian.</li>
+      <li><strong>Pełna lokalność:</strong> żadnych zewnętrznych serwisów, czcionek z sieci ani telemetrii. Biblioteki są w programie.</li>
+      <li><strong>Kopie zapasowe:</strong> codzienna kopia bazy z kontrolą spójności, rotacja (30 dni i 12 miesięcy), próbne odtworzenie.</li>
+      <li><strong>Logika terminów pokryta testami:</strong> dni robocze, święta ruchome, przełom roku, kwartały, rok przestępny.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Stan prac</h2>
+    <table>
+      <thead><tr><th>Etap</th><th>Zakres</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Fundament i kartoteka klientów</td><td class="done">gotowe</td></tr>
+        <tr><td>2</td><td>Terminy i obowiązki</td><td class="done">gotowe</td></tr>
+        <tr><td>3</td><td>Dokumenty od klientów</td><td class="done">gotowe</td></tr>
+        <tr><td>4</td><td>Zespół</td><td class="done">gotowe</td></tr>
+        <tr><td>5</td><td>Wdrożenie w biurze</td><td class="wip">przygotowane, instalacja w toku</td></tr>
+        <tr><td>6</td><td>Umowy i pełnomocnictwa</td><td class="done">gotowe</td></tr>
+        <tr><td>7</td><td>Rozliczanie usług biura</td><td class="done">gotowe</td></tr>
+        <tr><td>8</td><td>Przegląd po 3 miesiącach pracy</td><td class="wip">po pilotażu</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Technologia i dokumentacja</h2>
+    <p>Python 3.11, Django 5.2 LTS, SQLite, HTMX, Bootstrap 5, serwer Waitress. Wszystko działa pod
+      Windows, bez Dockera i bez etapu budowania.</p>
+    <p>Wersję testową z danymi zmyślonymi uruchamia się poleceniami opisanymi w
+      <a href="https://github.com/krysarch-beep/crm-biuro-rachunkowe#readme">README</a>.</p>
+    <ul>
+      <li><a href="instrukcja_wlasciciela.html">Instrukcja właściciela</a> (instalacja, kopie, aktualizacje)</li>
+      <li><a href="sciaga_dla_zespolu.html">Ściąga dla zespołu</a></li>
+      <li><a href="https://github.com/krysarch-beep/crm-biuro-rachunkowe/blob/main/spec.md">Specyfikacja</a> i
+        <a href="https://github.com/krysarch-beep/crm-biuro-rachunkowe/blob/main/plan.md">plan prac</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">W repozytorium i na tej stronie nie ma prawdziwych danych klientów. Przykłady są zmyślone.</div>
+</footer>
+</body>
+</html>
