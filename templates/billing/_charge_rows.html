@@ -1,0 +1,30 @@
+{% load money %}
+{% for c in charges %}
+<tr class="{% if c.status == 'cancelled' %}text-muted text-decoration-line-through{% endif %}">
+  {% if show_client %}<td><a href="{% url 'clients:detail_tab' c.client.pk 'rozliczenia' %}">{{ c.client }}</a></td>{% endif %}
+  <td>{{ c.period_label }}</td>
+  <td>{{ c.description }}{% if c.kind == 'one_time' %} <span class="badge text-bg-light border">jednorazowa</span>{% endif %}</td>
+  <td class="text-end text-nowrap">{{ c.amount|zl }}</td>
+  <td>
+    {% if c.overdue %}<span class="st st-overdue">po terminie</span>
+    {% elif c.status == 'paid' %}<span class="st st-done">zapłacono</span>
+    {% elif c.status == 'invoiced' %}<span class="st st-in_progress">zafakturowano</span>
+    {% elif c.status == 'cancelled' %}<span class="st st-na">anulowane</span>
+    {% else %}<span class="st st-todo">do zafakturowania</span>{% endif %}
+  </td>
+  <td class="small text-nowrap">{% if c.invoice_number %}{{ c.invoice_number }}<div class="text-muted">z {{ c.invoice_date|date:"d.m.Y" }}{% if c.payment_due %}, termin {{ c.payment_due|date:"d.m.Y" }}{% endif %}</div>{% endif %}
+    {% if c.paid_on %}<div class="text-success">zapł. {{ c.paid_on|date:"d.m.Y" }}</div>{% endif %}</td>
+  <td class="text-end text-nowrap">
+    {% if c.status == 'to_invoice' %}<a class="btn btn-sm btn-primary" href="{% url 'billing:invoice' c.pk %}?back={{ request.get_full_path|urlencode }}">Zafakturuj</a>
+    {% elif c.status == 'invoiced' %}
+      <form class="d-inline" method="post" action="{% url 'billing:paid' c.pk %}">{% csrf_token %}
+        <input type="hidden" name="back" value="{{ request.get_full_path }}">
+        <button class="btn btn-sm btn-success" type="submit">✓ Zapłacono</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'billing:edit' c.pk %}" title="Edytuj">✎</a>
+  </td>
+</tr>
+{% empty %}
+<tr><td colspan="7" class="text-muted text-center py-3">Brak naliczeń.</td></tr>
+{% endfor %}

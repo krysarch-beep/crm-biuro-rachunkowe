@@ -1,0 +1,35 @@
+{% load money %}
+<div class="row">
+  <div class="col-xl-4">
+    <div class="form-section">
+      <h2>Stawka ryczałtu (netto)</h2>
+      <div class="fs-4 mb-2">{% if current_rate %}{{ current_rate.amount|zl }} <span class="fs-6 text-muted">/ miesiąc</span>{% else %}<span class="text-danger fs-6">brak stawki — klient nie dostaje naliczeń</span>{% endif %}</div>
+      <table class="table table-sm mb-3">
+        <thead><tr><th>Od</th><th class="text-end">Stawka</th><th>Uwagi</th></tr></thead>
+        <tbody>{% for r in rates %}<tr><td>{{ r.valid_from|date:"d.m.Y" }}</td><td class="text-end">{{ r.amount|zl }}</td><td class="small">{{ r.note }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="text-muted small">Brak.</td></tr>{% endfor %}</tbody>
+      </table>
+      <form method="post" action="{% url 'billing:rate_add' client.pk %}" novalidate>{% csrf_token %}
+        <div class="row g-2">
+          <div class="col-6">{{ rate_form.amount.label_tag }}{{ rate_form.amount }}</div>
+          <div class="col-6">{{ rate_form.valid_from.label_tag }}{{ rate_form.valid_from }}</div>
+          <div class="col-12">{{ rate_form.note.label_tag }}{{ rate_form.note }}</div>
+        </div>
+        <button class="btn btn-sm btn-outline-primary mt-2" type="submit">Dodaj stawkę</button>
+        <div class="form-text">Zmiana stawki = nowa pozycja od daty (historia zostaje). Działa od miesiąca, którego 1. dzień przypada w tej dacie lub później.</div>
+      </form>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="d-flex align-items-center mb-2">
+      <h2 class="h6 text-uppercase text-muted me-auto mb-0">Naliczenia</h2>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'billing:create' %}?klient={{ client.pk }}">+ Pozycja jednorazowa</a>
+    </div>
+    <p class="small text-muted mb-1">Do zafakturowania: {{ billing_totals.to_invoice|zl }} · nieopłacone: {{ billing_totals.invoiced|zl }}
+      {% if billing_totals.overdue %}· <span class="text-danger">po terminie: {{ billing_totals.overdue|zl }}</span>{% endif %}</p>
+    <table class="table table-sm table-hover bg-white border">
+      <thead><tr><th>Okres</th><th>Opis</th><th class="text-end">Netto</th><th>Status</th><th>Faktura</th><th></th></tr></thead>
+      <tbody>{% include "billing/_charge_rows.html" with show_client=False %}</tbody>
+    </table>
+  </div>
+</div>

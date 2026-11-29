@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Zestawienia rozliczeń{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0 me-auto">Zestawienia rozliczeń</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'billing:list' %}">Naliczenia</a>
+</div>
+<div class="row">
+  <div class="col-lg-6">
+    <div class="d-flex align-items-center mb-2">
+      <h2 class="h5 mb-0 me-auto">Przychód netto {{ year }}</h2>
+      <a href="?rok={{ year|add:-1 }}">← {{ year|add:-1 }}</a><span class="mx-2">·</span><a href="?rok={{ year|add:1 }}">{{ year|add:1 }} →</a>
+    </div>
+    <table class="table table-sm bg-white border">
+      <thead><tr><th>Miesiąc</th><th class="text-end">Razem</th><th class="text-end">Zapłacone</th><th class="text-end">Nieopłacone</th><th class="text-end">Do zafakturowania</th></tr></thead>
+      <tbody>
+      {% for r in revenue %}
+        <tr class="{% if not r.total %}text-muted{% endif %}">
+          <td><a href="{% url 'billing:list' %}?okres={{ year }}-{{ r.month|stringformat:'02d' }}&status=all">{{ r.name }}</a></td>
+          <td class="text-end fw-semibold">{{ r.total|zl }}</td><td class="text-end">{{ r.paid|zl }}</td>
+          <td class="text-end">{{ r.unpaid|zl }}</td><td class="text-end">{{ r.to_invoice|zl }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><th>Rok {{ year }}</th><th class="text-end">{{ year_total|zl }}</th><th colspan="3"></th></tr></tfoot>
+    </table>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5">Zaległości płatnicze</h2>
+    <table class="table table-sm bg-white border">
+      <thead><tr><th>Klient</th><th>Faktury po terminie</th><th class="text-end">Kwota</th></tr></thead>
+      <tbody>
+      {% for client, items, total in overdue %}
+        <tr><td><a href="{% url 'clients:detail_tab' client.pk 'rozliczenia' %}">{{ client }}</a></td>
+          <td class="small">{% for c in items %}{{ c.invoice_number }} ({{ c.payment_due|date:"d.m.Y" }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td class="text-end text-danger fw-semibold">{{ total|zl }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="text-muted text-center py-3">Brak zaległości. 👍</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <h2 class="h5 mt-4">Do zafakturowania <span class="badge text-bg-primary">{{ to_invoice|length }}</span></h2>
+    <ul class="small">{% for c in to_invoice %}<li>{{ c.client }} — {{ c.description }}: {{ c.amount|zl }}</li>{% empty %}<li class="text-muted">Nic.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

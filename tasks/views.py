@@ -11,6 +11,7 @@ from accounts.models import Absence
 from accounts.permissions import owner_required
 from audit.services import log_create, log_update, snapshot
 from clients.models import Client
+from billing.services import overdue_by_client
 from contracts.services import expiring as expiring_contracts
 from documents.models import MonthlyRecord
 from documents.services import late_records
@@ -141,6 +142,7 @@ def owner_dashboard(request):
         "visible_client_ids": visible_client_ids(request.user),
         "backup": backup,
         "expiring": expiring_contracts(Client.objects.all(), today),
+        "overdue_payments": overdue_by_client(today),
     })
 
 

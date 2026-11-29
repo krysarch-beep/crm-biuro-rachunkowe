@@ -94,6 +94,8 @@
   {% include "documents/_client_tab.html" %}
 {% elif tab.0 == 'umowy' %}
   {% include "contracts/_client_tab.html" %}
+{% elif tab.0 == 'rozliczenia' and user.is_owner %}
+  {% include "billing/_client_tab.html" %}
 {% elif tab.0 == 'notatki' %}
   {% include "clients/_notes.html" %}
 {% elif tab.0 == 'historia' %}

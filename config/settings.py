@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "tasks",
     "maintenance",
     "contracts",
+    "billing",
 ]
 
 MIDDLEWARE = [

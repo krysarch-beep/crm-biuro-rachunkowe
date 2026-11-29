@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Faktura — {{ charge.client }}{% endblock %}
+{% block content %}
+<div class="col-md-8 col-lg-5">
+  <h1 class="h3 mb-1">Zapisz fakturę</h1>
+  <p class="text-muted">{{ charge.client }} · {{ charge.description }} · <strong>{{ charge.amount|zl }}</strong> netto</p>
+  <form method="post" class="form-section" novalidate>{% csrf_token %}
+    <input type="hidden" name="back" value="{{ request.GET.back }}">
+    {% include "includes/form_errors.html" %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    <button class="btn btn-primary" type="submit">Zapisz</button>
+    <a class="btn btn-link" href="{% url 'billing:list' %}">Anuluj</a>
+  </form>
+  <p class="small text-muted">Fakturę wystawiasz poza CRM (np. w KSeF) — tutaj zapisujesz jej numer i termin płatności.</p>
+</div>
+{% endblock %}

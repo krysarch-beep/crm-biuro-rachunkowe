@@ -247,6 +247,16 @@ Doprecyzowanie działania (etap 6):
   eksport do Excela.
 - Faktury wystawiane są poza CRM (np. w KSeF).
 
+Doprecyzowanie działania (etap 7):
+
+- Wszystkie kwoty netto. Stawka obowiązuje od miesiąca, którego 1. dzień przypada w dacie „od”
+  lub później (zmiana w trakcie miesiąca działa od następnego).
+- Naliczenia ryczałtu za bieżący miesiąc tworzą się same przy otwarciu modułu; za inny miesiąc —
+  przyciskiem. Bez duplikatów. Klienci bez stawki są wskazani ostrzeżeniem.
+- Domyślny termin płatności: 14 dni od daty faktury (**do potwierdzenia**; można wpisać inny).
+- Dodatkowy status `anulowane` — zamiast usuwania błędnych naliczeń.
+- Przychód miesięczny = suma nieanulowanych naliczeń za dany okres.
+
 ### 4.8 Import, eksport, administracja
 
 - **Import klientów z Excela** (.xlsx, tylko właściciel) według szablonu kolumn dostarczonego

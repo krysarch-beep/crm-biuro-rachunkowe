@@ -25,7 +25,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ✔ |
 | 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ◐ (przygotowane; instalacja odłożona) |
 | 6 | Umowy i pełnomocnictwa | ✔ |
-| 7 | Rozliczanie usług biura | ☐ |
+| 7 | Rozliczanie usług biura | ◐ (do sprawdzenia przez właściciela) |
 | 8 | Przegląd po 3 miesiącach, decyzja o dalszym rozwoju | ☐ |
 
 ---
@@ -168,10 +168,13 @@ Stan 2026-11-29: wszystkie pozycje zrobione (zrobione na danych demo — instala
 
 ## Etap 7 — Rozliczanie usług biura
 
-- [ ] Stawki ryczałtu z historią; comiesięczne naliczenia; pozycje jednorazowe.
-- [ ] Statusy: do zafakturowania → zafakturowano → zapłacono / po terminie.
-- [ ] Zestawienia i eksport; należności na pulpicie właściciela.
-- [ ] Test uprawnień: pracownik nie widzi niczego z tego modułu.
+- [x] Stawki ryczałtu z historią; comiesięczne naliczenia; pozycje jednorazowe.
+- [x] Statusy: do zafakturowania → zafakturowano → zapłacono / po terminie.
+- [x] Zestawienia i eksport; należności na pulpicie właściciela.
+- [x] Test uprawnień: pracownik nie widzi niczego z tego modułu.
+
+Stan 2026-11-29: wszystkie pozycje zrobione (na danych demo), 181 testów automatycznych przechodzi
+(w tym brak dostępu pracownika do modułu), sprawdzone w przeglądarce. **Czeka na sprawdzenie przez właściciela.**
 
 ## Etap 8 — Przegląd i dalszy rozwój
 

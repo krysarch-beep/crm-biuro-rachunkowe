@@ -197,6 +197,35 @@ class Command(BaseCommand):
                     filed_on=datetime.date(2023, 2, 1),
                 )
 
+        # Rozliczenia: stawki i naliczenia za 3 ostatnie miesiące w różnych stanach (tylko przy pierwszym uruchomieniu).
+        from decimal import Decimal
+
+        from billing.models import Charge, ClientRate
+        from billing.services import create_monthly_charges, mark_invoiced, mark_paid
+
+        if not ClientRate.objects.exists():
+            owner_user = users["wlasciciel"]
+            demo = list(Client.objects.filter(nip__in=[demo_nip(c[2]) for c in DEMO_CLIENTS]).order_by("nip"))
+            for idx, client in enumerate(demo):
+                if idx == 4:
+                    continue  # klient bez stawki — ostrzeżenie na liście naliczeń
+                ClientRate.objects.create(client=client, amount=Decimal(400 + 150 * (idx % 6)), valid_from=datetime.date(2025, 1, 1))
+            months = [add_months(today.year, today.month, -i) for i in (2, 1, 0)]
+            for year, month in months:
+                create_monthly_charges(year, month, owner_user)
+            for n, charge in enumerate(Charge.objects.order_by("period_year", "period_month", "client__nip")):
+                year, month = charge.period_year, charge.period_month
+                if (year, month) == months[0] or ((year, month) == months[1] and n % 3):
+                    invoice_day = datetime.date(*add_months(year, month, 1), 3)
+                    mark_invoiced(charge, owner_user, f"FV/{month:02d}/{year}/{n + 1}", invoice_day)
+                    if (year, month) == months[0] and n % 4 == 0:
+                        continue  # nieopłacona po terminie
+                    if (year, month) == months[0]:
+                        mark_paid(charge, owner_user, invoice_day + datetime.timedelta(days=10))
+            Charge.objects.create(client=demo[0], period_year=today.year, period_month=today.month,
+                                  kind=Charge.Kind.ONE_TIME, description="Sporządzenie wniosku o dotację",
+                                  amount=Decimal("350.00"), created_by=owner_user)
+
         self.stdout.write(self.style.SUCCESS(
             f"Gotowe. Użytkowników demo: {len(users)}, nowych klientów: {created_clients}. "
             f"Hasło kont demo jest zapisane w pliku clients/management/commands/seed_demo.py."
