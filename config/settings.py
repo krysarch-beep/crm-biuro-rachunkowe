@@ -185,7 +185,8 @@ LOGGING = {
             "encoding": "utf-8",
             "formatter": "plain",
         },
-        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        # stdout, nie stderr — PowerShell 5.1 potrafi uznać tekst na stderr za błąd skryptu.
+        "console": {"class": "logging.StreamHandler", "formatter": "plain", "stream": "ext://sys.stdout"},
     },
     "root": {"handlers": ["file", "console"], "level": "WARNING"},
     "loggers": {

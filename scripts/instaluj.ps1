@@ -70,7 +70,9 @@ if (-not (Test-Path $PlikEnv)) {
 Write-Krok "5/7 Baza danych"
 Invoke-Manage migrate --noinput
 Invoke-Manage collectstatic --noinput --verbosity 0
-$wlasciciele = & $Python $Manage shell -c "from accounts.models import User; print(User.objects.filter(role='owner', is_active=True).count())"
+# -v 0 i ostatnia linia: Django 5.2 dopisuje komunikat o automatycznych importach w shell.
+$wlasciciele = & $Python $Manage shell -v 0 -c "from accounts.models import User; print(User.objects.filter(role='owner', is_active=True).count())" |
+    Select-Object -Last 1
 if ([int]$wlasciciele -eq 0) {
     Write-Host ""
     Write-Host "    Tworzymy konto WŁAŚCICIELA. Podaj login (np. nazwisko), e-mail można pominąć (Enter)," -ForegroundColor Yellow
