@@ -19,7 +19,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 | Etap | Co powstaje | Status |
 |---|---|---|
 | 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ✔ |
-| 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ◐ (do sprawdzenia przez właściciela) |
+| 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ✔ |
 | 2 | Terminy i obowiązki + pulpit „mój dzień” | ☐ |
 | 3 | Dokumenty od klientów | ☐ |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
@@ -67,7 +67,7 @@ nic nie trzeba doinstalowywać.
 pracownik nie wchodzi do ustawień.
 
 Stan 2026-11-29: wszystkie pozycje zrobione, 62 testy automatyczne przechodzą, sprawdzone
-w przeglądarce na danych demo. **Czeka na sprawdzenie przez właściciela** (wtedy ✔ w tabeli).
+w przeglądarce na danych demo. Sprawdzone i zaakceptowane przez właściciela 2026-11-29.
 
 ## Etap 2 — Terminy i obowiązki
 
