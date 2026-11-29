@@ -28,11 +28,12 @@ function Assert-Administrator {
 
 function Invoke-Manage {
     # Uruchamia polecenie Django w katalogu aplikacji; przerywa skrypt przy błędzie.
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Argumenty)
+    # Celowo bez bloku param(): argumenty typu "-v" trafiają do Django, a nie do PowerShella.
+    $argumenty = $args
     Push-Location $KatalogAplikacji
     try {
-        & $Python $Manage @Argumenty
-        if ($LASTEXITCODE -ne 0) { throw "Polecenie 'manage.py $($Argumenty -join ' ')' zakończyło się błędem." }
+        & $Python $Manage @argumenty
+        if ($LASTEXITCODE -ne 0) { throw "Polecenie 'manage.py $($argumenty -join ' ')' zakończyło się błędem." }
     } finally {
         Pop-Location
     }
