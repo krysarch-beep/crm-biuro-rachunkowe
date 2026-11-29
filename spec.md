@@ -253,7 +253,7 @@ Doprecyzowanie działania (etap 7):
   lub później (zmiana w trakcie miesiąca działa od następnego).
 - Naliczenia ryczałtu za bieżący miesiąc tworzą się same przy otwarciu modułu; za inny miesiąc —
   przyciskiem. Bez duplikatów. Klienci bez stawki są wskazani ostrzeżeniem.
-- Domyślny termin płatności: 14 dni od daty faktury (**do potwierdzenia**; można wpisać inny).
+- Domyślny termin płatności: 14 dni od daty faktury (potwierdzone 2026-11-29; można wpisać inny).
 - Dodatkowy status `anulowane` — zamiast usuwania błędnych naliczeń.
 - Przychód miesięczny = suma nieanulowanych naliczeń za dany okres.
 
