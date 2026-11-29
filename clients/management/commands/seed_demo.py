@@ -120,6 +120,14 @@ class Command(BaseCommand):
                 Note.objects.create(client=client, author=users[owner],
                                     text="Klient demonstracyjny — dane zmyślone.")
 
+        # Obowiązki wg profilu (tak, jakby pracownik zatwierdził propozycję) + terminy.
+        from obligations.services import add_obligations, generate_deadlines, review_obligations
+
+        for client in Client.objects.filter(nip__in=[demo_nip(c[2]) for c in DEMO_CLIENTS]):
+            if not client.obligations.exists():
+                add_obligations(client, review_obligations(client).to_add, client.primary_owner)
+        generate_deadlines()
+
         self.stdout.write(self.style.SUCCESS(
             f"Gotowe. Użytkowników demo: {len(users)}, nowych klientów: {created_clients}. "
             f"Hasło kont demo jest zapisane w pliku clients/management/commands/seed_demo.py."

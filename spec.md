@@ -128,6 +128,20 @@ Wymagania:
 
 Startowy zestaw szablonów — patrz załącznik A.
 
+Doprecyzowanie działania (etap 2):
+
+- **Reguła terminu** = „N miesięcy po końcu okresu, dzień D” (D = 31 oznacza ostatni dzień miesiąca,
+  np. 30 lutego → 28/29 lutego). Opcjonalny wyjątek dla ostatniego okresu roku (np. ryczałt za
+  grudzień / IV kwartał — do końca lutego).
+- Okresy: miesiąc, kwartał kalendarzowy, rok. Okres roczny kończy się w miesiącu końca roku
+  obrotowego klienta (dla roku kalendarzowego — w grudniu).
+- Zaliczki miesięczne i kwartalne to osobne szablony (z warunkiem „zaliczki: miesięczne/kwartalne”).
+- Terminy generują się automatycznie raz dziennie (przy pierwszym otwarciu aplikacji) na bieżący
+  i dwa kolejne miesiące; właściciel może też uruchomić generowanie przyciskiem.
+- Wyłączenie obowiązku klienta nie usuwa terminów — przyszłe niezamknięte terminy dostają status
+  `nie dotyczy`. Zmiana reguły w szablonie przelicza daty niezamkniętych terminów od dziś.
+- Tabela „klienci × obowiązki” pokazuje terminy przypadające w wybranym miesiącu (wg daty terminu).
+
 ### 4.3 Dokumenty od klientów
 
 Dla każdego aktywnego klienta i miesiąca istnieje **karta miesiąca**:
@@ -295,15 +309,15 @@ Ustalenia z 2026-11-29:
 | Rola „Właściciel” | Tylko właściciel — nikt inny nie dostaje tej roli. |
 | Układ arkusza do importu | Biuro nie ma ustalonego układu — CRM dostarcza własny szablon kolumn (rozdz. 4.8). |
 | Nietypowi klienci | Występują: CIT estoński, rok obrotowy inny niż kalendarzowy, VAT-UE, OSS/IOSS — profil podatkowy i załącznik A uzupełnione. |
-| Fundacje / stowarzyszenia | Są wśród nich organizacje ze statusem OPP. |
+| Fundacje / stowarzyszenia | Są wśród nich organizacje ze statusem OPP. Żadna nie prowadzi działalności gospodarczej (ustalenie z 2026-11-29). |
 | Program księgowy | Biuro nie używa programu księgowego, pracuje w Excelu — brak integracji w planach. |
+| Załącznik A | Lista szablonów zaakceptowana przez właściciela 2026-11-29 (łącznie z pozycjami dodanymi po ustaleniach). |
+| Zamknięcie miesiąca w księgach | Do 10. dnia miesiąca następującego po okresie (2026-11-29). |
+| Przegląd formy opodatkowania | Termin startowy: 15 grudnia — do potwierdzenia; edytowalny w ustawieniach. |
 
-Pytania otwarte (nie blokują etapu 1):
+Pytania otwarte:
 
 1. Gdzie ma trafiać kopia zapasowa (drugi komputer, dysk zewnętrzny, NAS)? — decyzja do etapu 5.
-2. Czy któraś z fundacji/stowarzyszeń prowadzi działalność gospodarczą? — potrzebne w etapie 2
-   (dobór obowiązków); pole w profilu jest przygotowane.
-3. Terminy wewnętrzne biura (zamknięcie miesiąca, przegląd formy opodatkowania) — do etapu 2.
 
 ## Załącznik A — startowe szablony obowiązków
 
@@ -323,7 +337,7 @@ Pytania otwarte (nie blokują etapu 1):
 | Zaliczka CIT | miesięczny / kwartalny | 20. dnia po okresie | CIT, wg trybu zaliczek |
 | ZUS — deklaracja i składki | miesięczny | 15. dnia następnego miesiąca | płatnicy z osobowością prawną (sp. z o.o., fundacje, stowarzyszenia) |
 | ZUS — deklaracja i składki | miesięczny | 20. dnia następnego miesiąca | pozostali płatnicy (JDG) |
-| Zamknięcie miesiąca w księgach | miesięczny | termin wewnętrzny biura (do ustalenia) | wszyscy |
+| Zamknięcie miesiąca w księgach | miesięczny | 10. dnia następnego miesiąca (termin wewnętrzny biura) | wszyscy |
 | PIT-36 / PIT-36L | roczny | 30 kwietnia | JDG — skala / liniowy |
 | PIT-28 | roczny | 30 kwietnia | JDG — ryczałt |
 | Roczne rozliczenie składki zdrowotnej | roczny | wraz z deklaracją ZUS za kwiecień | JDG |
@@ -333,7 +347,7 @@ Pytania otwarte (nie blokują etapu 1):
 | Sprawozdanie finansowe — złożenie do KRS / Szefa KAS | roczny | 15 dni od zatwierdzenia | pełne księgi |
 | Zamknięcie roku w KPiR / spis z natury | roczny | 31 grudnia / termin wewnętrzny | KPiR |
 | Sprawozdania organizacji (np. z działalności fundacji, OPP) | roczny | do ustalenia per typ organizacji | fundacje / stowarzyszenia |
-| Przegląd formy opodatkowania i limitów (VAT, ryczałt, pełne księgi) | roczny | termin wewnętrzny biura (grudzień–styczeń) | JDG |
+| Przegląd formy opodatkowania i limitów (VAT, ryczałt, pełne księgi) | roczny | 15 grudnia (termin wewnętrzny biura — do potwierdzenia) | JDG |
 
 Pozycje dodane po ustaleniach z 2026-11-29 — **propozycje do weryfikacji przez właściciela**
 (nie są potwierdzoną wiedzą podatkową):

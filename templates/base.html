@@ -17,13 +17,17 @@
     </button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Pulpit</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Mój dzień</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'obligations:grid' %}">Tabela terminów</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'obligations:deadline_list' %}">Lista terminów</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'clients:list' %}">Klienci</a></li>
         {% if user.is_owner %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Ustawienia</a>
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}">Użytkownicy</a></li>
+            <li><a class="dropdown-item" href="{% url 'obligations:template_list' %}">Szablony obowiązków</a></li>
+            <li><a class="dropdown-item" href="{% url 'obligations:days_off' %}">Dni wolne</a></li>
             <li><a class="dropdown-item" href="{% url 'clients:import' %}">Import klientów z Excela</a></li>
             <li><a class="dropdown-item" href="{% url 'audit_log' %}">Dziennik zmian</a></li>
           </ul>

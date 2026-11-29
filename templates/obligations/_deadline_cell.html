@@ -1,0 +1,8 @@
+<button id="cell-{{ d.pk }}" type="button"
+        class="st {% if d.is_open and d.due_date < today %}st-overdue{% else %}st-{{ d.status }}{% endif %} d-block w-100 mb-1"
+        title="{{ d.obligation.template.name }} za {{ d.period_label }} — {{ d.get_status_display }}{% if d.comment %} · {{ d.comment }}{% endif %}&#10;Kliknij: {% if d.status == 'done' %}cofnij{% elif d.is_open %}oznacz jako zrobione{% else %}brak akcji (otwórz szczegóły){% endif %}"
+        {% if d.is_open or d.status == 'done' %}hx-post="{% url 'obligations:deadline_toggle' d.pk %}" hx-vals='{"view": "cell"{% if show_period %}, "period": "1"{% endif %}}'
+        hx-target="#cell-{{ d.pk }}" hx-swap="outerHTML"{% endif %}>
+  {% if d.status == 'done' %}✓{% elif d.status == 'in_progress' %}…{% elif d.status == 'waiting' %}⏳{% endif %}
+  {{ d.due_date|date:"d.m" }}{% if not d.period_month or show_period %} <small>(za {{ d.period_label }})</small>{% endif %}
+</button>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Szablony obowiązków{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-2">
+  <h1 class="h3 mb-0 me-auto">Szablony obowiązków</h1>
+  <a class="btn btn-primary" href="{% url 'obligations:template_create' %}">+ Nowy szablon</a>
+</div>
+<p class="text-muted small">Konfiguracja startowa — nie jest poradą podatkową. Sprawdzaj szablony po każdej zmianie przepisów
+  (zalecany przegląd raz w roku, w grudniu). Zmiana reguły przelicza niezamknięte terminy od dziś.</p>
+<table class="table table-sm table-hover bg-white border">
+  <thead><tr><th>Obowiązek</th><th>Cykl</th><th>Termin</th><th>Dotyczy</th><th>Uwagi</th><th></th></tr></thead>
+  <tbody>
+  {% for t in templates %}
+    <tr class="{% if not t.is_active %}text-muted{% endif %}">
+      <td><strong>{{ t.name }}</strong> <span class="small text-muted">({{ t.short_name }})</span>
+        {% if not t.is_active %}<span class="badge text-bg-secondary">wyłączony</span>{% endif %}</td>
+      <td>{{ t.get_cycle_display }}</td>
+      <td class="small">{{ t.rule_label }}{% if t.last_period_months_after is not None %}<br><span class="text-muted">ostatni okres roku: {{ t.last_period_months_after }} mies. po, dzień {{ t.last_period_due_day }}</span>{% endif %}
+        {% if not t.shift_to_working_day %}<br><span class="text-muted">bez przesuwania</span>{% endif %}</td>
+      <td class="small">{% for line in t.conditions_summary %}{{ line }}<br>{% empty %}wszyscy klienci{% endfor %}</td>
+      <td class="small text-muted">{{ t.description }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{% url 'obligations:template_edit' t.pk %}">Edytuj</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

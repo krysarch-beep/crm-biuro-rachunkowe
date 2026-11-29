@@ -14,7 +14,7 @@ from .models import Client, ContactPerson
 # Zakładki karty klienta: (klucz, etykieta, od którego etapu, tylko właściciel)
 TABS = [
     ("dane", "Dane", None, False),
-    ("terminy", "Terminy", 2, False),
+    ("terminy", "Terminy", None, False),
     ("dokumenty", "Dokumenty", 3, False),
     ("umowy", "Umowy i pełnomocnictwa", 6, False),
     ("rozliczenia", "Rozliczenia", 7, True),
@@ -69,6 +69,10 @@ def client_edit(request, pk):
             form.save()
             log_update(request.user, client, before, client=client)
         messages.success(request, "Zapisano zmiany.")
+        from obligations.services import review_obligations
+
+        if client.obligations.exists() and review_obligations(client).has_differences:
+            messages.warning(request, "Profil klienta nie zgadza się z jego obowiązkami — sprawdź zakładkę „Terminy”.")
         return redirect(client)
     return render(request, "clients/client_form.html", {"form": form, "client": client, "title": f"Edycja: {client}"})
 
@@ -85,6 +89,10 @@ def client_detail(request, pk, tab="dane"):
     elif tab == "notatki":
         context["notes"] = client.notes.select_related("author")
         context["note_form"] = NoteForm()
+    elif tab == "terminy":
+        from obligations.views import client_deadlines_context
+
+        context.update(client_deadlines_context(client))
     elif tab == "historia":
         context["entries"] = client.audit_entries.select_related("user")[:300]
     return render(request, "clients/client_detail.html", context)

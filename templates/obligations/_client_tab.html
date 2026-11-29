@@ -1,0 +1,60 @@
+<div class="row">
+  <div class="col-xl-4">
+    {% if review.to_add %}
+    <div class="form-section border-primary">
+      <h2>{% if review.active %}Profil wskazuje nowe obowiązki{% else %}Propozycja obowiązków wg profilu{% endif %}</h2>
+      <form method="post" action="{% url 'obligations:obligations_add' client.pk %}">{% csrf_token %}
+        {% for t in review.to_add %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="template" value="{{ t.pk }}" id="tpl-{{ t.pk }}" checked>
+          <label class="form-check-label" for="tpl-{{ t.pk }}">{{ t.name }}
+            <span class="small text-muted d-block">{{ t.get_cycle_display }}, {{ t.rule_label }}</span></label>
+        </div>
+        {% endfor %}
+        <button class="btn btn-primary btn-sm mt-2" type="submit">Zatwierdź zaznaczone</button>
+        <div class="small text-muted mt-1">Odznacz pozycje, które klienta nie dotyczą. Terminy powstaną od razu.</div>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if review.not_matching %}
+    <div class="alert alert-warning small">
+      <strong>Nie pasują już do profilu klienta:</strong>
+      <ul class="mb-0">{% for o in review.not_matching %}<li>{{ o.template }}</li>{% endfor %}</ul>
+      Jeśli obowiązek rzeczywiście ustał — wyłącz go poniżej.
+    </div>
+    {% endif %}
+
+    <div class="form-section">
+      <h2>Obowiązki klienta</h2>
+      {% for o in review.active %}
+      <div class="d-flex align-items-center border-top py-1">
+        <div class="me-auto">{{ o.template }}<div class="small text-muted">{{ o.template.get_cycle_display }}, {{ o.template.rule_label }}</div></div>
+        <form method="post" action="{% url 'obligations:obligation_deactivate' client.pk o.pk %}">{% csrf_token %}
+          <button class="btn btn-link btn-sm text-danger" type="submit"
+                  onclick="return confirm('Wyłączyć „{{ o.template|escapejs }}”? Przyszłe niezamknięte terminy dostaną status „nie dotyczy”.')">wyłącz</button>
+        </form>
+      </div>
+      {% empty %}
+      <div class="text-muted small">Klient nie ma jeszcze zatwierdzonych obowiązków.</div>
+      {% endfor %}
+      {% if review.inactive %}
+      <div class="small text-muted mt-2">Wyłączone: {% for o in review.inactive %}{{ o.template }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+      {% endif %}
+      {% if addable_templates %}
+      <form class="mt-3 d-flex gap-2" method="post" action="{% url 'obligations:obligations_add' client.pk %}">{% csrf_token %}
+        <select class="form-select form-select-sm" name="template" aria-label="Dodaj obowiązek ręcznie">
+          {% for t in addable_templates %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit">Dodaj ręcznie</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <h2 class="h6 text-uppercase text-muted">Otwarte terminy</h2>
+    {% include "obligations/_deadline_table.html" with deadlines=open_deadlines empty_text="Brak otwartych terminów." %}
+    <h2 class="h6 text-uppercase text-muted mt-4">Ostatnio zamknięte</h2>
+    {% include "obligations/_deadline_table.html" with deadlines=closed_deadlines empty_text="Brak zamkniętych terminów." %}
+  </div>
+</div>

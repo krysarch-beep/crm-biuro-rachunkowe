@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dni wolne{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Dni wolne</h1>
+<div class="row">
+  <div class="col-lg-5">
+    <div class="form-section">
+      <h2>Święta ustawowe {{ year }} (wbudowane)</h2>
+      <div class="mb-2">
+        <a href="?rok={{ year|add:-1 }}">← {{ year|add:-1 }}</a> · <a href="?rok={{ year|add:1 }}">{{ year|add:1 }} →</a>
+      </div>
+      <table class="table table-sm mb-0">
+        {% for day, name in holidays %}<tr><td class="text-nowrap">{{ day|date:"d.m.Y" }}</td><td class="text-muted">{{ day|date:"l" }}</td><td>{{ name }}</td></tr>{% endfor %}
+      </table>
+      <div class="small text-muted mt-2">Terminy wypadające w sobotę, niedzielę lub święto przesuwają się na następny dzień roboczy
+        (jeśli szablon ma włączone przesuwanie).</div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="form-section">
+      <h2>Dodatkowe dni wolne (dodane ręcznie)</h2>
+      {% for d in manual %}
+      <div class="d-flex border-top py-1">
+        <div class="me-auto">{{ d }}</div>
+        <form method="post" action="{% url 'obligations:day_off_remove' d.pk %}">{% csrf_token %}
+          <button class="btn btn-link btn-sm text-danger p-0" type="submit" onclick="return confirm('Usunąć ten dzień wolny?')">usuń</button>
+        </form>
+      </div>
+      {% empty %}<div class="text-muted small mb-2">Brak.</div>{% endfor %}
+      <form method="post" class="mt-3" novalidate>{% csrf_token %}
+        {% include "includes/form_errors.html" %}
+        {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+        <button class="btn btn-primary" type="submit">Dodaj dzień wolny</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

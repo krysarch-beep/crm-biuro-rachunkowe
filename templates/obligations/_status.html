@@ -1,0 +1,1 @@
+<span class="st {% if d.is_open and d.due_date < today %}st-overdue{% else %}st-{{ d.status }}{% endif %}">{% if d.is_open and d.due_date < today %}zaległe · {% endif %}{{ d.get_status_display }}</span>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Tabela terminów{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h3 mb-0 me-auto">Terminy: {{ month_name }} {{ year }}</h1>
+  <a class="btn btn-outline-secondary" href="?rok={{ prev.0 }}&miesiac={{ prev.1 }}{% if only_mine %}&moje=1{% endif %}">← poprzedni</a>
+  <a class="btn btn-outline-secondary" href="?{% if only_mine %}moje=1{% endif %}">bieżący</a>
+  <a class="btn btn-outline-secondary" href="?rok={{ next.0 }}&miesiac={{ next.1 }}{% if only_mine %}&moje=1{% endif %}">następny →</a>
+  <a class="btn {% if only_mine %}btn-primary{% else %}btn-outline-primary{% endif %}"
+     href="?rok={{ year }}&miesiac={{ month }}{% if not only_mine %}&moje=1{% endif %}">Tylko moje</a>
+  {% if user.is_owner %}
+  <form method="post" action="{% url 'obligations:generate_now' %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn btn-outline-secondary" type="submit" title="Utwórz brakujące terminy na bieżący i 2 kolejne miesiące">Generuj terminy</button>
+  </form>
+  {% endif %}
+</div>
+<div class="legend small mb-2">
+  <span class="st st-todo">do zrobienia</span><span class="st st-in_progress">… w toku</span><span class="st st-waiting">⏳ czeka na klienta</span><span class="st st-done">✓ zrobione</span><span class="st st-overdue">zaległe</span><span class="st st-na">nie dotyczy</span>
+  <span class="text-muted ms-2">Kliknięcie komórki: zrobione / cofnij. Inne statusy — w liście terminów.</span>
+</div>
+{% if table %}
+<div class="table-responsive">
+<table class="table table-bordered table-sm bg-white grid-table">
+  <thead>
+    <tr><th class="client-col">Klient</th>{% for t in columns %}<th title="{{ t.name }}">{{ t.short_name }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for client, cells in table %}
+    <tr>
+      <td class="client-col"><a href="{% url 'clients:detail_tab' client.pk 'terminy' %}">{{ client }}</a></td>
+      {% for cell in cells %}
+      <td>{% for d in cell %}{% if cell|length > 1 %}{% include "obligations/_deadline_cell.html" with show_period=True %}{% else %}{% include "obligations/_deadline_cell.html" %}{% endif %}{% endfor %}</td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-light border">Brak terminów w tym miesiącu. Terminy powstają dla klientów, którym zatwierdzono obowiązki
+  (karta klienta → zakładka „Terminy”).</div>
+{% endif %}
+{% endblock %}

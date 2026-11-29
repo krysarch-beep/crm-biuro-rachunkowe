@@ -57,6 +57,10 @@ aktywacji środowiska (którą PowerShell często blokuje).
 - Uprawnienia: `accounts/permissions.py` (`owner_required`) i `Client.objects.visible_to(user)` —
   każde zapytanie o klientów w widokach idzie przez `visible_to`.
 - Dziennik zmian: `audit/services.py` (`snapshot` przed zmianą, `log_update` / `log_create` po).
+- Terminy: `obligations/calendar.py` (święta, dni robocze — bez bazy) i `obligations/services.py`
+  (dobór szablonów, wyliczanie dat, generowanie). Startowe szablony: migracja
+  `obligations/migrations/0002_initial_templates.py`. Generowanie ręczne:
+  `.\.venv\Scripts\python.exe manage.py generate_deadlines`.
 
 ## Struktura projektu (docelowa)
 

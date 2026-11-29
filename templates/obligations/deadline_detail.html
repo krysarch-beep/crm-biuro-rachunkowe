@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ deadline.obligation.template.short_name }} — {{ deadline.client }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ deadline.obligation.template.name }} <span class="text-muted">za {{ deadline.period_label }}</span></h1>
+<p class="mb-3">Klient: <a href="{% url 'clients:detail_tab' deadline.client.pk 'terminy' %}">{{ deadline.client }}</a>
+  · termin <strong>{{ deadline.due_date|date:"d.m.Y" }}</strong>
+  {% if deadline.due_date != deadline.rule_due_date %}<span class="text-muted">(wg reguły {{ deadline.rule_due_date|date:"d.m.Y" }})</span>{% endif %}
+  · {% with d=deadline %}{% include "obligations/_status.html" %}{% endwith %}
+  {% if deadline.done_by %}· wykonał(a): {{ deadline.done_by }}, {{ deadline.done_at|date:"d.m.Y H:i" }}{% endif %}</p>
+<div class="row">
+  <div class="col-lg-5">
+    <form method="post" class="form-section" novalidate>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "includes/form_errors.html" %}
+      {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Zapisz</button>
+      <a class="btn btn-link" href="{{ next|default:'/terminy/' }}">Wróć</a>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <div class="form-section">
+      <h2>Historia</h2>
+      {% for entry in history %}
+      <div class="border-top py-2 small">
+        <div class="text-muted">{{ entry.created_at|date:"d.m.Y H:i" }} · {{ entry.user|default:"system" }}</div>
+        {% include "includes/changes.html" %}
+      </div>
+      {% empty %}<div class="text-muted small">Brak zmian od utworzenia.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

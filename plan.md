@@ -20,7 +20,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 |---|---|---|
 | 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ✔ |
 | 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ✔ |
-| 2 | Terminy i obowiązki + pulpit „mój dzień” | ☐ |
+| 2 | Terminy i obowiązki + pulpit „mój dzień” | ◐ (do sprawdzenia przez właściciela) |
 | 3 | Dokumenty od klientów | ☐ |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
 | 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ☐ |
@@ -38,8 +38,8 @@ Po stronie właściciela:
       (rozdział 9) — odpowiedzi z 2026-11-29; spec.md v0.2 zaakceptowany.
 - [x] ~~Przygotować przykładowy arkusz Excel~~ — biuro nie ma ustalonego układu; CRM dostarczy
       własny szablon kolumn (etap 1).
-- [ ] Zweryfikować listę szablonów obowiązków (załącznik A w spec.md) — dopisać brakujące,
-      skreślić zbędne, ustalić terminy wewnętrzne biura. **Przeniesione: potrzebne przed etapem 2.**
+- [x] Zweryfikować listę szablonów obowiązków (załącznik A w spec.md) — zaakceptowana 2026-11-29;
+      zamknięcie miesiąca do 10. dnia następnego miesiąca.
 - [x] Wskazać komputer-serwer. Miejsce na kopie zapasowe — **przeniesione: decyzja do etapu 5.**
 
 Po stronie Claude:
@@ -71,16 +71,19 @@ w przeglądarce na danych demo. Sprawdzone i zaakceptowane przez właściciela 2
 
 ## Etap 2 — Terminy i obowiązki
 
-- [ ] Kalendarz dni wolnych (polskie święta stałe i ruchome) + przesuwanie terminów.
-- [ ] Szablony obowiązków z warunkami przypisania; wgranie zestawu startowego.
-- [ ] Propozycja obowiązków dla klienta na podstawie profilu + ręczna korekta.
-- [ ] Generowanie terminów (bez duplikatów, z wyprzedzeniem) — automatycznie i na żądanie.
-- [ ] Widok tabelaryczny „klienci × obowiązki” za miesiąc, zmiana statusu jednym kliknięciem.
-- [ ] Widok listy z filtrami; pulpit „mój dzień”: zaległe / dziś / 7 dni.
-- [ ] Testy automatyczne logiki dat (koniec roku, święta, kwartały, rok przestępny).
+- [x] Kalendarz dni wolnych (polskie święta stałe i ruchome) + przesuwanie terminów.
+- [x] Szablony obowiązków z warunkami przypisania; wgranie zestawu startowego.
+- [x] Propozycja obowiązków dla klienta na podstawie profilu + ręczna korekta.
+- [x] Generowanie terminów (bez duplikatów, z wyprzedzeniem) — automatycznie i na żądanie.
+- [x] Widok tabelaryczny „klienci × obowiązki” za miesiąc, zmiana statusu jednym kliknięciem.
+- [x] Widok listy z filtrami; pulpit „mój dzień”: zaległe / dziś / 7 dni.
+- [x] Testy automatyczne logiki dat (koniec roku, święta, kwartały, rok przestępny).
 
 **Gotowe, gdy:** dla zmyślonych klientów różnych typów (JDG KPiR, JDG ryczałt, sp. z o.o.,
 fundacja) terminy na 3 miesiące zgadzają się z ręcznym wyliczeniem właściciela.
+
+Stan 2026-11-29: wszystkie pozycje zrobione, 105 testów automatycznych przechodzi, sprawdzone
+w przeglądarce na danych demo. **Czeka na sprawdzenie terminów przez właściciela** (wtedy ✔ w tabeli).
 
 ## Etap 3 — Dokumenty od klientów
 

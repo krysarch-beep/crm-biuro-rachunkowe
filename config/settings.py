@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "accounts",
     "clients",
     "audit",
+    "obligations",
 ]
 
 MIDDLEWARE = [

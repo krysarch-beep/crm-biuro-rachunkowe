@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Lista terminów{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0 me-auto">Lista terminów</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'obligations:grid' %}">Tabela miesiąca</a>
+</div>
+<form class="row g-2 align-items-end mb-3" method="get">
+  <div class="col-md-2">{{ form.responsible.label_tag }}{{ form.responsible }}</div>
+  <div class="col-md-2">{{ form.client.label_tag }}{{ form.client }}</div>
+  <div class="col-md-2">{{ form.template.label_tag }}{{ form.template }}</div>
+  <div class="col-md-2">{{ form.status.label_tag }}{{ form.status }}</div>
+  <div class="col-md-1">{{ form.date_from.label_tag }}{{ form.date_from }}</div>
+  <div class="col-md-1">{{ form.date_to.label_tag }}{{ form.date_to }}</div>
+  <div class="col-md-2"><button class="btn btn-primary" type="submit">Filtruj</button>
+    <a class="btn btn-link" href="{% url 'obligations:deadline_list' %}">Wyczyść</a></div>
+  {% if form.errors %}<div class="col-12 text-danger small">Popraw daty (format DD.MM.RRRR).</div>{% endif %}
+</form>
+<div class="text-muted small mb-2">Liczba terminów: {{ page.paginator.count }}</div>
+{% include "obligations/_deadline_table.html" with deadlines=page %}
+{% if page.has_other_pages %}
+<nav class="mt-2"><ul class="pagination">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ query }}&strona={{ page.previous_page_number }}">←</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">strona {{ page.number }} z {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ query }}&strona={{ page.next_page_number }}">→</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+<table class="table table-sm table-hover bg-white border mb-0">
+  <thead><tr><th style="width: 7rem">Termin</th><th>Klient</th><th>Obowiązek</th><th>Odpowiedzialny</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for d in deadlines %}{% include "obligations/_deadline_row.html" %}
+  {% empty %}<tr><td colspan="6" class="text-muted text-center py-3">{{ empty_text|default:"Brak terminów." }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

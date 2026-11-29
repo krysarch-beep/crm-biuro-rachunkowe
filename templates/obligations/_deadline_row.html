@@ -1,0 +1,32 @@
+<tr id="deadline-{{ d.pk }}">
+  <td class="text-nowrap {% if d.is_open and d.due_date < today %}text-danger fw-bold{% endif %}">
+    {{ d.due_date|date:"d.m.Y" }}
+    {% if d.due_date != d.rule_due_date %}<div class="small text-muted fw-normal" title="Termin przesunięty z dnia wolnego">z {{ d.rule_due_date|date:"d.m" }}</div>{% endif %}
+  </td>
+  <td><a href="{% url 'clients:detail_tab' d.client.pk 'terminy' %}">{{ d.client }}</a></td>
+  <td><a href="{% url 'obligations:deadline_detail' d.pk %}?next={{ return_url|default:request.get_full_path|urlencode }}">{{ d.obligation.template.name }}</a>
+    <span class="text-muted">za {{ d.period_label }}</span>
+    {% if d.comment %}<div class="small text-muted text-truncate" style="max-width: 28rem">💬 {{ d.comment }}</div>{% endif %}</td>
+  <td>{{ d.effective_responsible }}</td>
+  <td>{% include "obligations/_status.html" %}</td>
+  <td class="text-end text-nowrap">
+    {% if d.is_open %}
+    <button class="btn btn-sm btn-success" hx-post="{% url 'obligations:deadline_toggle' d.pk %}"
+            hx-target="#deadline-{{ d.pk }}" hx-swap="outerHTML">✓ Zrobione</button>
+    {% elif d.status == 'done' %}
+    <button class="btn btn-sm btn-outline-secondary" hx-post="{% url 'obligations:deadline_toggle' d.pk %}"
+            hx-target="#deadline-{{ d.pk }}" hx-swap="outerHTML" title="Cofnij do „do zrobienia”">Cofnij</button>
+    {% endif %}
+    <div class="btn-group">
+      <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-label="Inny status"></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        {% for value, label in d.status_choices %}{% if value != d.status %}
+        <li><button class="dropdown-item" hx-post="{% url 'obligations:deadline_set_status' d.pk %}"
+                    hx-vals='{"status": "{{ value }}"}' hx-target="#deadline-{{ d.pk }}" hx-swap="outerHTML">{{ label }}</button></li>
+        {% endif %}{% endfor %}
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'obligations:deadline_detail' d.pk %}?next={{ return_url|default:request.get_full_path|urlencode }}">Szczegóły i komentarz…</a></li>
+      </ul>
+    </div>
+  </td>
+</tr>

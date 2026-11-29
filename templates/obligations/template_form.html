@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <div class="row">
+    <div class="col-lg-5">
+      <div class="form-section">
+        <h2>Obowiązek i termin</h2>
+        {% include "includes/field.html" with field=form.name %}
+        <div class="row">
+          <div class="col-md-6">{% include "includes/field.html" with field=form.short_name %}</div>
+          <div class="col-md-6">{% include "includes/field.html" with field=form.code %}</div>
+          <div class="col-md-4">{% include "includes/field.html" with field=form.cycle %}</div>
+          <div class="col-md-4">{% include "includes/field.html" with field=form.months_after %}</div>
+          <div class="col-md-4">{% include "includes/field.html" with field=form.due_day %}</div>
+          <div class="col-md-6">{% include "includes/field.html" with field=form.last_period_months_after %}</div>
+          <div class="col-md-6">{% include "includes/field.html" with field=form.last_period_due_day %}</div>
+        </div>
+        {% include "includes/field.html" with field=form.shift_to_working_day %}
+        <div class="small text-muted mb-3">Przykład: JPK_V7M — cykl miesięczny, 1 miesiąc po okresie, dzień 25 → za październik do 25 listopada.
+          Okresy roczne kończą się w miesiącu końca roku obrotowego klienta.</div>
+        {% include "includes/field.html" with field=form.description %}
+        <div class="row">
+          <div class="col-md-6">{% include "includes/field.html" with field=form.sort_order %}</div>
+          <div class="col-md-6 pt-md-4">{% include "includes/field.html" with field=form.is_active %}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="form-section">
+        <h2>Których klientów dotyczy</h2>
+        <div class="row">
+          {% for field in form %}{% if field.name|slice:":5" == "cond_" and field.widget_type == "checkboxselectmultiple" %}
+          <div class="col-md-4 mb-3">
+            <div class="form-label fw-semibold">{{ field.label }}</div>
+            {% for option in field %}<div class="form-check">{{ option.tag }}<label class="form-check-label" for="{{ option.id_for_label }}">{{ option.choice_label }}</label></div>{% endfor %}
+            <div class="form-text">{{ field.help_text }}</div>
+          </div>
+          {% endif %}{% endfor %}
+          <div class="col-12"><hr></div>
+          <div class="col-md-6">{% include "includes/field.html" with field=form.cond_vat_eu %}{% include "includes/field.html" with field=form.cond_oss %}</div>
+          <div class="col-md-6">{% include "includes/field.html" with field=form.cond_ioss %}{% include "includes/field.html" with field=form.cond_opp %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary" type="submit">Zapisz</button>
+  <a class="btn btn-link" href="{% url 'obligations:template_list' %}">Anuluj</a>
+</form>
+{% endblock %}
