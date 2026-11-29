@@ -166,7 +166,7 @@ Doprecyzowanie działania (etap 3):
 
 - Dokumenty za miesiąc M zbieramy w miesiącu M+1; umówiony dzień dostarczenia liczy się
   w miesiącu M+1 (np. „do 10.” → dokumenty za październik do 10 listopada). Bieżący okres
-  zbierania = poprzedni miesiąc. **Do potwierdzenia przez właściciela.**
+  zbierania = poprzedni miesiąc. Potwierdzone przez właściciela 2026-11-29.
 - Karty miesiąca zakładają się automatycznie dla aktywnych klientów za bieżący okres zbierania;
   starsze można założyć ręcznie z tabeli.
 - Status dokumentów wynika z listy kontrolnej (wszystkie dostarczone = komplet, część = częściowe);
