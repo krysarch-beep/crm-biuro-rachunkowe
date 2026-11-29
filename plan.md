@@ -129,9 +129,7 @@ Po stronie Claude (gotowe, sprawdzone próbą na danych testowych):
 
 Po stronie właściciela:
 
-- [ ] Dysk USB przeznaczony tylko na kopie (obecny dysk E: to pendrive instalacyjny Windows).
-- [ ] Uruchomienie `instaluj.ps1` jako administrator; sprawdzenie dostępu z 6 stanowisk.
-- [ ] **Próbne odtworzenie** kopii na serwerze (`odtworz_kopie.ps1 -TylkoSprawdz`).
+- [ ] Uruchomienie `instaluj.ps1` jako administrator (na razie bez dysku USB); sprawdzenie dostępu z 6 stanowisk.
 - [ ] Konta pracowników, import prawdziwych klientów, zatwierdzenie obowiązków dla każdego klienta.
 - [ ] Krótkie szkolenie zespołu (ok. 1 godz.) na podstawie ściągi.
 - [ ] **Pilotaż: jeden pełny miesiąc równolegle z dotychczasowym Excelem.**
@@ -139,6 +137,18 @@ Po stronie właściciela:
 
 **Gotowe, gdy:** spełnione są wszystkie kryteria akceptacji MVP, a zespół po pilotażu decyduje
 się odstawić arkusze.
+
+### Backlog etapu 5 (odłożone decyzją właściciela 2026-11-29)
+
+Do zrobienia przed końcem pilotażu — bez tego nie jest spełnione kryterium MVP nr 8:
+
+- [ ] Dysk USB przeznaczony tylko na kopie (obecny dysk E: to pendrive instalacyjny Windows)
+      i podpięcie go do kopii (prosty skrypt ustawiający dysk — przygotuje Claude, bez edycji plików).
+- [ ] **Próbne odtworzenie** kopii na serwerze (`odtworz_kopie.ps1 -TylkoSprawdz`).
+
+Do tego czasu kopie robią się automatycznie **tylko na dysk C:** tego komputera — chronią przed
+pomyłką w danych, ale nie przed awarią lub kradzieżą komputera. Pulpit właściciela pokazuje
+żółte ostrzeżenie, dopóki dysk USB nie jest podpięty.
 
 ## Etap 6 — Umowy i pełnomocnictwa
 
