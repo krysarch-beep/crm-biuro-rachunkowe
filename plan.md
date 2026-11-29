@@ -1,0 +1,154 @@
+# Plan działania: CRM dla biura rachunkowego
+
+Dokument roboczy. Zakres i wymagania opisuje [spec.md](spec.md); zasady pracy z Claude — [CLAUDE.md](CLAUDE.md).
+Status etapów aktualizujemy tutaj po każdej sesji.
+
+## Zasady prowadzenia projektu
+
+- **Mały krok → działająca wersja → test na żywo.** Każdy etap kończy się czymś, co można
+  kliknąć w przeglądarce i sprawdzić na przykładowych danych.
+- **Najpierw MVP w biurze, potem dodatki.** Wdrożenie (etap 5) jest przed umowami i rozliczeniami —
+  zespół ma zacząć korzystać jak najwcześniej, a jego uwagi kształtują dalsze etapy.
+- **Prawdziwe dane klientów trafiają do systemu dopiero w etapie 5**, na komputerze-serwerze.
+  Do tego czasu pracujemy na danych zmyślonych.
+- **Jedna sesja z Claude = jeden etap lub jego część.** Na początku sesji: „Pracujemy nad
+  etapem N z plan.md”.
+
+## Przegląd etapów
+
+| Etap | Co powstaje | Status |
+|---|---|---|
+| 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ◐ (czeka na akceptację spec.md v0.2) |
+| 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ☐ |
+| 2 | Terminy i obowiązki + pulpit „mój dzień” | ☐ |
+| 3 | Dokumenty od klientów | ☐ |
+| 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
+| 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ☐ |
+| 6 | Umowy i pełnomocnictwa | ☐ |
+| 7 | Rozliczanie usług biura | ☐ |
+| 8 | Przegląd po 3 miesiącach, decyzja o dalszym rozwoju | ☐ |
+
+---
+
+## Etap 0 — Przygotowanie
+
+Po stronie właściciela:
+
+- [x] Przeczytać [spec.md](spec.md), potwierdzić założenia i odpowiedzieć na pytania otwarte
+      (rozdział 9) — odpowiedzi z 2026-11-29; spec.md v0.2 czeka na ostateczną akceptację.
+- [x] ~~Przygotować przykładowy arkusz Excel~~ — biuro nie ma ustalonego układu; CRM dostarczy
+      własny szablon kolumn (etap 1).
+- [ ] Zweryfikować listę szablonów obowiązków (załącznik A w spec.md) — dopisać brakujące,
+      skreślić zbędne, ustalić terminy wewnętrzne biura. **Przeniesione: potrzebne przed etapem 2.**
+- [x] Wskazać komputer-serwer. Miejsce na kopie zapasowe — **przeniesione: decyzja do etapu 5.**
+
+Po stronie Claude:
+
+- [x] Założyć repozytorium Git w folderze projektu i plik `.gitignore`.
+- [x] Zaktualizować spec.md po odpowiedziach właściciela (v0.2).
+
+Stan narzędzi na komputerze roboczym (sprawdzone 2026-11-29): Python 3.11.9 ✔, Git 2.54 ✔ —
+nic nie trzeba doinstalowywać.
+
+**Gotowe, gdy:** spec.md jest zaakceptowany, a pytania otwarte mają odpowiedzi.
+
+## Etap 1 — Fundament i kartoteka klientów
+
+- [ ] Szkielet projektu Django, polska lokalizacja, układ strony z menu.
+- [ ] Logowanie, role Właściciel / Pracownik, zarządzanie użytkownikami.
+- [ ] Klient: dane, profil podatkowy, opiekun i zastępca, osoby kontaktowe, notatki.
+- [ ] Lista klientów z wyszukiwaniem i filtrami; karta klienta z zakładkami.
+- [ ] Walidacja NIP; ochrona przed duplikatami.
+- [ ] Import klientów z Excela (podgląd → błędy → zapis) i eksport listy do Excela.
+- [ ] Dziennik zmian.
+- [ ] Skrypt z danymi demonstracyjnymi (zmyśleni klienci i użytkownicy).
+
+**Gotowe, gdy:** właściciel loguje się, importuje przykładowy Excel, przegląda i edytuje klientów;
+pracownik nie wchodzi do ustawień.
+
+## Etap 2 — Terminy i obowiązki
+
+- [ ] Kalendarz dni wolnych (polskie święta stałe i ruchome) + przesuwanie terminów.
+- [ ] Szablony obowiązków z warunkami przypisania; wgranie zestawu startowego.
+- [ ] Propozycja obowiązków dla klienta na podstawie profilu + ręczna korekta.
+- [ ] Generowanie terminów (bez duplikatów, z wyprzedzeniem) — automatycznie i na żądanie.
+- [ ] Widok tabelaryczny „klienci × obowiązki” za miesiąc, zmiana statusu jednym kliknięciem.
+- [ ] Widok listy z filtrami; pulpit „mój dzień”: zaległe / dziś / 7 dni.
+- [ ] Testy automatyczne logiki dat (koniec roku, święta, kwartały, rok przestępny).
+
+**Gotowe, gdy:** dla zmyślonych klientów różnych typów (JDG KPiR, JDG ryczałt, sp. z o.o.,
+fundacja) terminy na 3 miesiące zgadzają się z ręcznym wyliczeniem właściciela.
+
+## Etap 3 — Dokumenty od klientów
+
+- [ ] Lista kontrolna oczekiwanych dokumentów per klient (z szablonami domyślnymi wg typu).
+- [ ] Karta miesiąca: status dokumentów, daty wpływu, KSeF, status księgowania.
+- [ ] Rejestr monitów (ręczne wpisy).
+- [ ] Tabela „klienci × miesiące”; lista „po terminie dostarczenia”.
+- [ ] Zbiorcza lista braków klienta do skopiowania.
+- [ ] Dokumenty na pulpicie „mój dzień”.
+
+**Gotowe, gdy:** w 2 minuty da się ustalić, którzy klienci nie dostarczyli dokumentów za
+bieżący miesiąc i czego konkretnie brakuje.
+
+## Etap 4 — Zespół
+
+- [ ] Nieobecności i zastępstwa (terminy widoczne u zastępcy).
+- [ ] Zestawienie obciążenia pracowników.
+- [ ] Zadania ad hoc.
+- [ ] Masowe przepisanie klientów na innego opiekuna.
+- [ ] Pulpit właściciela.
+
+**Gotowe, gdy:** spełnione są kryteria akceptacji MVP 1–6 ze spec.md (na danych zmyślonych).
+
+## Etap 5 — Wdrożenie w biurze i pilotaż
+
+- [ ] Instalacja na komputerze-serwerze skryptem; autostart po uruchomieniu Windows.
+- [ ] Reguła zapory (tylko sieć prywatna), sprawdzenie dostępu z 6 stanowisk.
+- [ ] Nocna kopia zapasowa na drugi nośnik + **próbne odtworzenie**.
+- [ ] Instrukcja dla właściciela: start/stop, kopia, odtworzenie, aktualizacja, dodanie użytkownika.
+- [ ] Konta pracowników, import prawdziwych klientów, zatwierdzenie obowiązków dla każdego klienta.
+- [ ] Krótkie szkolenie zespołu (ok. 1 godz.) + jednostronicowa ściąga.
+- [ ] **Pilotaż: jeden pełny miesiąc równolegle z dotychczasowym Excelem.**
+- [ ] Zebranie uwag zespołu → lista poprawek → poprawki.
+
+**Gotowe, gdy:** spełnione są wszystkie kryteria akceptacji MVP, a zespół po pilotażu decyduje
+się odstawić arkusze.
+
+## Etap 6 — Umowy i pełnomocnictwa
+
+- [ ] Rejestr umów z aneksami i skanami.
+- [ ] Rejestr pełnomocnictw i uprawnień (UPL-1, PPS-1, ZUS PEL, KSeF, podpisy).
+- [ ] Alerty 60/30 dni na pulpitach; widok braków.
+- [ ] Lista pełnomocnictw pracownika (na wypadek odejścia).
+
+## Etap 7 — Rozliczanie usług biura
+
+- [ ] Stawki ryczałtu z historią; comiesięczne naliczenia; pozycje jednorazowe.
+- [ ] Statusy: do zafakturowania → zafakturowano → zapłacono / po terminie.
+- [ ] Zestawienia i eksport; należności na pulpicie właściciela.
+- [ ] Test uprawnień: pracownik nie widzi niczego z tego modułu.
+
+## Etap 8 — Przegląd i dalszy rozwój
+
+Po 3 miesiącach pracy: co działa, co przeszkadza, co dodać. Kandydaci (dziś poza zakresem):
+
+- poranne e-maile z zadaniami dla zespołu, monity e-mail do klientów,
+- integracja z KSeF (automatyczne oznaczanie pobrania faktur),
+- rejestracja czasu pracy i rentowność klientów,
+- lejek pozyskiwania klientów i lista kontrolna wdrożenia nowego klienta,
+- dostęp zdalny (VPN).
+
+---
+
+## Ryzyka
+
+| Ryzyko | Jak ograniczamy |
+|---|---|
+| Zespół nie przyjmie narzędzia i wróci do Excela | Widok tabelaryczny podobny do arkusza; wczesne wdrożenie; pilotaż z zebraniem uwag |
+| Błędny termin w szablonie → przeoczony obowiązek | Właściciel zatwierdza każdy szablon; testy logiki dat; miesiąc pracy równoległej |
+| Utrata danych (awaria dysku, błąd) | Codzienna kopia na inny nośnik, przetestowane odtworzenie, dziennik zmian |
+| Wyciek danych osobowych | Konta imienne, brak dostępu z internetu, szyfrowanie dysku i kopii, dane poza repozytorium |
+| Zależność od jednej osoby i jednego komputera | Instrukcje po polsku, skrypty instalacji i odtworzenia, kod w Git |
+| Zmiany przepisów | Szablony edytowalne w ustawieniach, przegląd raz w roku (grudzień) |
+| Rozrost zakresu w trakcie | Lista „poza zakresem” w spec.md; nowe pomysły trafiają do etapu 8 |

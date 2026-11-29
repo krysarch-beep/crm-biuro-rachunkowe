@@ -1,0 +1,40 @@
+# Środowisko Pythona
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sekrety i ustawienia lokalne
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Dane: baza, załączniki, kopie — nigdy w repozytorium (powinny leżeć poza folderem projektu,
+# poniższe wpisy to zabezpieczenie na wypadek pomyłki)
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+media/
+backups/
+*.bak
+
+# Pliki Excel (mogą zawierać dane klientów); szablon importu generuje aplikacja
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+# Zebrane pliki statyczne (collectstatic)
+staticfiles/
+
+# Edytory i system
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

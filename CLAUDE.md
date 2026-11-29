@@ -1,0 +1,118 @@
+# CRM biura rachunkowego — instrukcje dla Claude
+
+Lokalny CRM dla polskiego biura rachunkowego (6 osób, ok. 50 klientów). Aplikacja WWW działająca
+na jednym komputerze z Windows w sieci biura.
+
+- Wymagania: [spec.md](spec.md) — źródło prawdy o zakresie.
+- Kolejność prac i status: [plan.md](plan.md).
+
+## Z kim pracujesz
+
+Właściciel biura **nie programuje**. Jest ekspertem od księgowości, nie od kodu.
+
+- Pisz po polsku, prostym językiem. Terminy techniczne tłumacz jednym zdaniem przy pierwszym użyciu.
+- Nie każ mu edytować kodu ani wybierać między rozwiązaniami technicznymi — decyzje techniczne
+  podejmuj sam i krótko uzasadniaj. Pytaj o to, co wie tylko on: jak pracuje biuro, przepisy,
+  nazewnictwo, priorytety.
+- Polecenia do uruchomienia podawaj pojedynczo, gotowe do wklejenia w PowerShell, z informacją,
+  czego się spodziewać.
+- Po każdej zmianie powiedz, **jak to sprawdzić w przeglądarce** (adres, w co kliknąć, co ma być widać).
+- W sprawach merytorycznych (terminy podatkowe, obowiązki) nie zgaduj: zaproponuj, oznacz jako
+  „do weryfikacji” i poproś o potwierdzenie. Przepisy się zmieniają, a właściciel zna je lepiej.
+
+## Sposób pracy
+
+1. Pracuj etapami z plan.md. Nie zaczynaj kolejnego etapu bez potwierdzenia, że poprzedni działa.
+2. Nie dodawaj funkcji spoza spec.md. Nowe pomysły zapisuj w plan.md (etap 8) i zapytaj.
+3. Gdy ustalenia zmieniają zakres — najpierw zaktualizuj spec.md, potem kod.
+4. Po zakończeniu pracy: uruchom testy, sprawdź zmianę w przeglądarce, odhacz pozycje w plan.md.
+5. Commit po każdej działającej, sprawdzonej porcji pracy; komunikaty commitów po polsku.
+
+## Technologia
+
+- Python 3.11+, Django 5.2 LTS, SQLite (WAL).
+- Interfejs: szablony Django + HTMX + Bootstrap 5. Bez Node, bez etapu budowania, bez SPA.
+- Serwer: Waitress + WhiteNoise. Excel: openpyxl. Testy: pytest + pytest-django.
+- Nie dodawaj nowych zależności bez wyraźnej potrzeby; każdą uzasadnij.
+
+## Polecenia
+
+Obowiązują od etapu 1 (po utworzeniu projektu). Aktualizuj tę sekcję, gdy coś się zmieni.
+
+```powershell
+.\.venv\Scripts\Activate.ps1          # aktywacja środowiska
+python manage.py runserver            # serwer deweloperski: http://localhost:8000
+python manage.py migrate              # zastosowanie zmian w bazie
+python manage.py seed_demo            # dane demonstracyjne (zmyślone)
+pytest                                # testy
+```
+
+## Struktura projektu (docelowa)
+
+```
+config/        ustawienia Django
+accounts/      użytkownicy, role, nieobecności
+clients/       kartoteka klientów, osoby kontaktowe, notatki, import/eksport
+obligations/   szablony obowiązków, terminy, kalendarz dni wolnych
+documents/     karty miesiąca, listy kontrolne, monity
+tasks/         zadania ad hoc, pulpity
+contracts/     umowy i pełnomocnictwa        (etap 6)
+billing/       rozliczanie usług biura       (etap 7)
+audit/         dziennik zmian
+templates/  static/  scripts/  docs/
+```
+
+## Konwencje
+
+- **Kod po angielsku, interfejs po polsku.** Nazwy modeli, pól, funkcji i plików — angielskie.
+  Wszystko, co widzi użytkownik (etykiety, komunikaty, `verbose_name`) — polskie. Instrukcje
+  w `docs/` — po polsku.
+- Słownik pojęć (trzymaj się go konsekwentnie):
+
+  | Po polsku (UI) | W kodzie |
+  |---|---|
+  | Klient | `Client` |
+  | Opiekun / zastępca | `primary_owner` / `deputy` |
+  | Szablon obowiązku | `ObligationTemplate` |
+  | Obowiązek klienta | `ClientObligation` |
+  | Termin | `Deadline` |
+  | Karta miesiąca | `MonthlyRecord` |
+  | Monit | `Reminder` |
+  | Zadanie | `Task` |
+  | Nieobecność | `Absence` |
+  | Umowa / pełnomocnictwo | `Contract` / `PowerOfAttorney` |
+  | Naliczenie | `Charge` |
+
+- Daty w UI: `DD.MM.RRRR`; kwoty: `1 234,56 zł`; strefa czasowa `Europe/Warsaw`.
+- Kwoty zawsze jako `Decimal`, nigdy `float`.
+- Okres rozliczeniowy przechowuj jako rok + miesiąc (lub kwartał), nie jako tekst.
+- Logika biznesowa (wyliczanie terminów, dobór obowiązków) w osobnych modułach `services.py`,
+  nie w widokach ani szablonach — żeby dało się ją testować.
+- Każda zmiana modelu = migracja w tym samym commicie.
+
+## Zasady nienaruszalne
+
+1. **Żadnych prawdziwych danych klientów w repozytorium, testach, przykładach ani w rozmowie.**
+   Dane testowe są zawsze zmyślone (NIP-y z poprawną sumą kontrolną, ale fikcyjne).
+2. **Baza, załączniki i kopie zapasowe leżą poza folderem projektu** i są w `.gitignore`.
+   Nie czytaj i nie modyfikuj produkcyjnej bazy bez wyraźnej prośby właściciela.
+3. **Aplikacja jest w pełni lokalna:** żadnych CDN, zewnętrznych API, czcionek z sieci,
+   telemetrii, wysyłki e-maili. Biblioteki front-endowe trzymaj w `static/`.
+4. **Uprawnienia sprawdzaj po stronie serwera** w każdym widoku. Ukrycie linku w menu to nie
+   zabezpieczenie. Moduł rozliczeń i ustawienia — tylko rola Właściciel; pracownik widzi tylko
+   klientów, których jest opiekunem lub zastępcą (filtruj każde zapytanie o klienta i jego dane);
+   pokryj to testami.
+5. **Niczego nie usuwaj trwale** z danych biznesowych — archiwizuj lub dezaktywuj. Każda zmiana
+   danych klienta, terminu, dokumentów, umowy i naliczenia trafia do dziennika zmian.
+6. **Logika terminów musi mieć testy:** przesunięcia na dni robocze, święta ruchome, przełom
+   roku, kwartały, rok przestępny, generowanie bez duplikatów.
+7. **Migracje na produkcji tylko po wykonaniu kopii zapasowej.**
+8. Sekrety (np. `SECRET_KEY`) w pliku `.env` poza repozytorium.
+
+## Czego nie robić
+
+- Nie przebudowuj działających części „przy okazji”.
+- Nie wprowadzaj Dockera, Reacta, PostgreSQL ani innych „poważniejszych” technologii — prostota
+  utrzymania przez osobę nietechniczną jest ważniejsza.
+- Nie traktuj załącznika A ze spec.md jako zweryfikowanej wiedzy podatkowej — to konfiguracja
+  startowa zatwierdzana przez właściciela.
