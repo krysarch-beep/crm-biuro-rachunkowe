@@ -46,18 +46,33 @@ def get_visible_deadline(user, pk) -> Deadline:
 # --- Pulpit „mój dzień” ----------------------------------------------------------------------
 
 def my_day(request):
+    """Zaległe / na dziś / 7 dni: terminy i zadania ad hoc — własne i w zastępstwie."""
+    from documents.views import dashboard_late_records
+    from tasks.models import Task
+    from tasks.services import substitution_deadlines, substitution_tasks
+    from tasks.views import visible_client_ids
+
     services.ensure_daily_generation()
     today = timezone.localdate()
-    mine = _deadlines_for(request.user).assigned_to(request.user).open()
     week_end = today + datetime.timedelta(days=7)
-    from documents.views import dashboard_late_records
-
+    items = list(_deadlines_for(request.user).assigned_to(request.user).open().filter(due_date__lte=week_end))
+    items += substitution_deadlines(request.user, today, week_end)
+    for d in items:
+        d.kind = "deadline"
+    tasks = list(Task.objects.open().filter(assigned_to=request.user, due_date__lte=week_end)
+                 .select_related("client", "assigned_to"))
+    tasks += substitution_tasks(request.user, today, week_end)
+    for t in tasks:
+        t.kind = "task"
+    items = sorted(items + tasks, key=lambda i: (i.due_date, str(i.client) if i.client else ""))
     return render(request, "obligations/my_day.html", {
         "today": today,
         "late_documents": dashboard_late_records(request.user, today),
-        "overdue": mine.filter(due_date__lt=today),
-        "due_today": mine.filter(due_date=today),
-        "upcoming": mine.filter(due_date__gt=today, due_date__lte=week_end),
+        "overdue": [i for i in items if i.due_date < today],
+        "due_today": [i for i in items if i.due_date == today],
+        "upcoming": [i for i in items if i.due_date > today],
+        "substitutions": sum(1 for i in items if getattr(i, "substitute_for", None)),
+        "visible_client_ids": visible_client_ids(request.user),
     })
 
 
@@ -185,6 +200,7 @@ def client_deadlines_context(client, today=None):
         "addable_templates": ObligationTemplate.objects.filter(is_active=True).exclude(id__in=active_ids),
         "open_deadlines": deadlines.open(),
         "closed_deadlines": deadlines.exclude(status__in=Deadline.OPEN_STATUSES).order_by("-due_date")[:24],
+        "client_tasks": client.tasks.open().select_related("assigned_to"),
         "today": today,
     }
 

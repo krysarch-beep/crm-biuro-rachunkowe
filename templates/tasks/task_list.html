@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Zadania{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h3 mb-0 me-auto">Zadania ad hoc</h1>
+  <div class="btn-group">
+    <a class="btn btn-sm {% if show == 'moje' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?pokaz=moje{% if closed %}&zamkniete=1{% endif %}">Moje</a>
+    <a class="btn btn-sm {% if show == 'zlecone' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?pokaz=zlecone{% if closed %}&zamkniete=1{% endif %}">Zlecone innym</a>
+    <a class="btn btn-sm {% if show == 'wszystkie' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?pokaz=wszystkie{% if closed %}&zamkniete=1{% endif %}">Wszystkie widoczne</a>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="?pokaz={{ show }}{% if not closed %}&zamkniete=1{% endif %}">{% if closed %}Ukryj zamknięte{% else %}Pokaż też zamknięte{% endif %}</a>
+  <a class="btn btn-primary" href="{% url 'tasks:create' %}">+ Nowe zadanie</a>
+</div>
+<table class="table table-sm table-hover bg-white border">
+  <thead><tr><th style="width: 7rem">Termin</th><th>Klient</th><th>Zadanie</th><th>Przypisane do</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tasks %}{% include "tasks/_task_row.html" %}
+  {% empty %}<tr><td colspan="6" class="text-muted text-center py-3">Brak zadań.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

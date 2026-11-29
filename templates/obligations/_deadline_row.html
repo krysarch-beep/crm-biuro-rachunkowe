@@ -7,7 +7,7 @@
   <td><a href="{% url 'obligations:deadline_detail' d.pk %}?next={{ return_url|default:request.get_full_path|urlencode }}">{{ d.obligation.template.name }}</a>
     <span class="text-muted">za {{ d.period_label }}</span>
     {% if d.comment %}<div class="small text-muted text-truncate" style="max-width: 28rem">💬 {{ d.comment }}</div>{% endif %}</td>
-  <td>{{ d.effective_responsible }}</td>
+  <td>{{ d.effective_responsible }}{% if d.substitute_for %}<div><span class="badge text-bg-info">zastępstwo za {{ d.substitute_for }}</span></div>{% endif %}</td>
   <td>{% include "obligations/_status.html" %}</td>
   <td class="text-end text-nowrap">
     {% if d.is_open %}

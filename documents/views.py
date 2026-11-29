@@ -60,12 +60,19 @@ def late_list(request):
 # --- Karta miesiąca --------------------------------------------------------------------------
 
 def record_open(request, client_pk, year, month):
-    """Otwiera kartę miesiąca klienta (tworzy ją, jeśli jeszcze nie istnieje)."""
+    """Otwiera kartę miesiąca klienta; nową zakłada dopiero po potwierdzeniu (POST)."""
     client = get_visible_client(request.user, client_pk)
     if not (1 <= month <= 12 and 2000 <= year <= 2100):
         raise Http404
-    record = services.create_record(client, year, month)
-    return redirect("documents:record", pk=record.pk)
+    existing = client.monthly_records.filter(period_year=year, period_month=month).first()
+    if existing:
+        return redirect("documents:record", pk=existing.pk)
+    if request.method == "POST":
+        record = services.create_record(client, year, month)
+        return redirect("documents:record", pk=record.pk)
+    return render(request, "documents/record_confirm.html", {
+        "client": client, "period_label": f"{month:02d}/{year}",
+    })
 
 
 def record_detail(request, pk):

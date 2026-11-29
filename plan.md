@@ -22,7 +22,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 | 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ✔ |
 | 2 | Terminy i obowiązki + pulpit „mój dzień” | ✔ |
 | 3 | Dokumenty od klientów | ✔ |
-| 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
+| 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ◐ (do sprawdzenia przez właściciela) |
 | 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ☐ |
 | 6 | Umowy i pełnomocnictwa | ☐ |
 | 7 | Rozliczanie usług biura | ☐ |
@@ -102,13 +102,16 @@ w przeglądarce na danych demo. Zaakceptowane przez właściciela 2026-11-29.
 
 ## Etap 4 — Zespół
 
-- [ ] Nieobecności i zastępstwa (terminy widoczne u zastępcy).
-- [ ] Zestawienie obciążenia pracowników.
-- [ ] Zadania ad hoc.
-- [ ] Masowe przepisanie klientów na innego opiekuna.
-- [ ] Pulpit właściciela.
+- [x] Nieobecności i zastępstwa (terminy widoczne u zastępcy).
+- [x] Zestawienie obciążenia pracowników.
+- [x] Zadania ad hoc.
+- [x] Masowe przepisanie klientów na innego opiekuna.
+- [x] Pulpit właściciela.
 
 **Gotowe, gdy:** spełnione są kryteria akceptacji MVP 1–6 ze spec.md (na danych zmyślonych).
+
+Stan 2026-11-29: wszystkie pozycje zrobione, 145 testów automatycznych przechodzi (w tym kryteria
+MVP 5 i 6), sprawdzone w przeglądarce. **Czeka na sprawdzenie przez właściciela** (wtedy ✔ w tabeli).
 
 ## Etap 5 — Wdrożenie w biurze i pilotaż
 

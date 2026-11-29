@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Przepisanie klientów{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Masowe przepisanie klientów</h1>
+<p class="text-muted small">Np. przy odejściu pracownika lub zmianie podziału pracy. Każda zmiana trafia do dziennika zmian.</p>
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-md-3">{{ form.from_user.label_tag }}{{ form.from_user }}</div>
+  <div class="col-md-3">{{ form.scope.label_tag }}{{ form.scope }}</div>
+  <div class="col-md-3">{{ form.to_user.label_tag }}{{ form.to_user }}</div>
+  <div class="col-md-3"><button class="btn btn-outline-primary" type="submit">Pokaż klientów</button></div>
+  {% if form.errors %}<div class="col-12 text-danger small">{% for e in form.non_field_errors %}{{ e }} {% endfor %}{% for f in form %}{% for e in f.errors %}{{ f.label }}: {{ e }} {% endfor %}{% endfor %}</div>{% endif %}
+</form>
+{% if form.is_bound and form.is_valid %}
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="from_user" value="{{ form.cleaned_data.from_user.pk }}">
+  <input type="hidden" name="to_user" value="{{ form.cleaned_data.to_user.pk }}">
+  <input type="hidden" name="scope" value="{{ form.cleaned_data.scope }}">
+  <table class="table table-sm bg-white border">
+    <thead><tr><th><input class="form-check-input" type="checkbox" checked onclick="document.querySelectorAll('input[name=client]').forEach(c => c.checked = this.checked)" aria-label="Zaznacz wszystkich"></th>
+      <th>Klient</th><th>Opiekun</th><th>Zastępca</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for c in clients %}
+      <tr><td><input class="form-check-input" type="checkbox" name="client" value="{{ c.pk }}" checked aria-label="{{ c }}"></td>
+        <td>{{ c }}</td><td>{{ c.primary_owner }}</td><td>{{ c.deputy }}</td><td>{{ c.get_status_display }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">Ta osoba nie ma klientów w wybranej roli.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if clients %}
+  <div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" name="move_deadlines" id="move_deadlines" checked>
+    <label class="form-check-label" for="move_deadlines">Przepisz też otwarte terminy przypisane wprost do {{ form.cleaned_data.from_user }}</label>
+  </div>
+  <button class="btn btn-primary" type="submit"
+          onclick="return confirm('Przepisać zaznaczonych klientów z {{ form.cleaned_data.from_user|escapejs }} na {{ form.cleaned_data.to_user|escapejs }}?')">
+    Przepisz zaznaczonych na {{ form.cleaned_data.to_user }}</button>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

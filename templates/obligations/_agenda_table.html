@@ -1,0 +1,9 @@
+<table class="table table-sm table-hover bg-white border mb-0">
+  <thead><tr><th style="width: 7rem">Termin</th><th>Klient</th><th>Obowiązek / zadanie</th><th>Odpowiedzialny</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    {% if item.kind == "task" %}{% include "tasks/_task_row.html" with t=item %}{% else %}{% include "obligations/_deadline_row.html" with d=item %}{% endif %}
+  {% empty %}<tr><td colspan="6" class="text-muted text-center py-3">{{ empty_text|default:"Brak." }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -14,6 +14,7 @@ urlpatterns = [
     path("klienci/", include("clients.urls")),
     path("", include("obligations.urls")),
     path("", include("documents.urls")),
+    path("", include("tasks.urls")),
     path("ustawienia/uzytkownicy/", include("accounts.urls")),
     path("ustawienia/dziennik/", audit_log, name="audit_log"),
 ]

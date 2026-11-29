@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Pulpit właściciela{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Pulpit właściciela <span class="text-muted fs-5">· {{ today|date:"l, d.m.Y" }}</span></h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'obligations:deadline_list' %}?date_to={{ today|date:'d.m.Y' }}">
+    <div class="card-body"><div class="text-muted">Zaległe terminy w biurze</div>
+      <div class="display-6 {% if overdue_count %}text-danger{% endif %}">{{ overdue_count }}</div></div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'tasks:list' %}?pokaz=wszystkie">
+    <div class="card-body"><div class="text-muted">Zaległe zadania</div>
+      <div class="display-6 {% if overdue_tasks %}text-danger{% endif %}">{{ overdue_tasks|length }}</div></div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'documents:late' %}">
+    <div class="card-body"><div class="text-muted">Klienci spóźnieni z dokumentami</div>
+      <div class="display-6 {% if late_docs_count %}text-warning{% endif %}">{{ late_docs_count }}</div></div></a></div>
+  <div class="col-md-3"><a class="card text-decoration-none h-100" href="{% url 'tasks:absences' %}">
+    <div class="card-body"><div class="text-muted">Nieobecności (bieżące i planowane)</div>
+      <div class="display-6">{{ absences|length }}</div></div></a></div>
+</div>
+
+<h2 class="h5">Obciążenie zespołu</h2>
+{% include "tasks/_workload_table.html" %}
+
+<h2 class="h5 mt-4">Zaległe terminy wg pracownika</h2>
+{% for person, deadlines in groups %}
+<details class="mb-2" {% if forloop.first %}open{% endif %}>
+  <summary class="fw-semibold">{{ person }} <span class="badge text-bg-danger">{{ deadlines|length }}</span></summary>
+  {% include "obligations/_deadline_table.html" %}
+</details>
+{% empty %}<p class="text-muted">Brak zaległych terminów. 👍</p>{% endfor %}
+
+{% if overdue_tasks %}
+<h2 class="h5 mt-4">Zaległe zadania</h2>
+<table class="table table-sm table-hover bg-white border">
+  <thead><tr><th style="width: 7rem">Termin</th><th>Klient</th><th>Zadanie</th><th>Przypisane do</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for t in overdue_tasks %}{% include "tasks/_task_row.html" %}{% endfor %}</tbody>
+</table>
+{% endif %}
+
+{% if absences %}
+<h2 class="h5 mt-4">Nieobecności</h2>
+<ul>{% for a in absences %}<li>{{ a }}{% if a.note %} — {{ a.note }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+<p class="text-muted small mt-4">Wygasające umowy i pełnomocnictwa pojawią się tu w etapie 6, należności za usługi — w etapie 7.</p>
+{% endblock %}

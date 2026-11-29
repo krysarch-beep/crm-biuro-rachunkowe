@@ -54,6 +54,14 @@
   <div class="col-xl-8">
     <h2 class="h6 text-uppercase text-muted">Otwarte terminy</h2>
     {% include "obligations/_deadline_table.html" with deadlines=open_deadlines empty_text="Brak otwartych terminów." %}
+    <div class="d-flex align-items-center mt-4 mb-1">
+      <h2 class="h6 text-uppercase text-muted me-auto mb-0">Zadania ad hoc</h2>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:create' %}?klient={{ client.pk }}">+ Nowe zadanie</a>
+    </div>
+    <table class="table table-sm table-hover bg-white border mb-0">
+      <tbody>{% for t in client_tasks %}{% include "tasks/_task_row.html" with visible_client_ids=None %}
+      {% empty %}<tr><td class="text-muted text-center py-2">Brak otwartych zadań.</td></tr>{% endfor %}</tbody>
+    </table>
     <h2 class="h6 text-uppercase text-muted mt-4">Ostatnio zamknięte</h2>
     {% include "obligations/_deadline_table.html" with deadlines=closed_deadlines empty_text="Brak zamkniętych terminów." %}
   </div>

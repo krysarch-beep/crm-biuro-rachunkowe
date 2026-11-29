@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Nowa karta miesiąca{% endblock %}
+{% block content %}
+<div class="col-md-8 col-lg-5">
+  <h1 class="h3 mb-3">Nowa karta miesiąca</h1>
+  <div class="form-section">
+    <p>Klient <strong>{{ client }}</strong> nie ma jeszcze karty za <strong>{{ period_label }}</strong>.</p>
+    <p class="small text-muted">Po założeniu karta trafi do kontroli dokumentów — jeśli jej termin już minął,
+      klient pojawi się na liście „po terminie”, dopóki dokumenty nie zostaną odhaczone.</p>
+    <form method="post">{% csrf_token %}
+      <button class="btn btn-primary" type="submit">Załóż kartę za {{ period_label }}</button>
+      <a class="btn btn-link" href="{% url 'documents:table' %}">Anuluj</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

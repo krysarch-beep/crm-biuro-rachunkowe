@@ -156,6 +156,25 @@ class Command(BaseCommand):
                 item.save()
             recompute_status(record)
 
+        # Zespół: przykładowa nieobecność i zadania ad hoc (tylko przy pierwszym uruchomieniu).
+        from accounts.models import Absence
+        from tasks.models import Task
+
+        if not Absence.objects.exists() and not Task.objects.exists():
+            Absence.objects.create(user=users["bkowal"], start=today, end=today + datetime.timedelta(days=4),
+                                   note="urlop (demo)", created_by=users["wlasciciel"])
+            by_short = {c.short_name: c for c in Client.objects.all()}
+            Task.objects.create(title="Odpowiedzieć na wezwanie US", due_date=today + datetime.timedelta(days=3),
+                                assigned_to=users["anowak"], client=by_short.get("Piekarnia Pod Kłosem"),
+                                created_by=users["wlasciciel"])
+            Task.objects.create(title="Estoński CIT — podatek od wypłaconej dywidendy",
+                                due_date=today + datetime.timedelta(days=5), assigned_to=users["dlis"],
+                                client=by_short.get("NTT"), created_by=users["dlis"],
+                                description="Termin: 20. dnia miesiąca po wypłacie — sprawdzić datę wypłaty.")
+            Task.objects.create(title="Zmiana formy opodatkowania — złożyć oświadczenie",
+                                due_date=today - datetime.timedelta(days=1), assigned_to=users["bkowal"],
+                                client=by_short.get("Fizjo Fikcja"), created_by=users["bkowal"])
+
         self.stdout.write(self.style.SUCCESS(
             f"Gotowe. Użytkowników demo: {len(users)}, nowych klientów: {created_clients}. "
             f"Hasło kont demo jest zapisane w pliku clients/management/commands/seed_demo.py."

@@ -21,7 +21,19 @@
         <li class="nav-item"><a class="nav-link" href="{% url 'obligations:grid' %}">Tabela terminów</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'obligations:deadline_list' %}">Lista terminów</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'documents:table' %}">Dokumenty</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'tasks:list' %}">Zadania</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'clients:list' %}">Klienci</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Zespół</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'tasks:absences' %}">Nieobecności</a></li>
+            {% if user.is_owner %}
+            <li><a class="dropdown-item" href="{% url 'tasks:owner_dashboard' %}">Pulpit właściciela</a></li>
+            <li><a class="dropdown-item" href="{% url 'tasks:workload' %}">Obciążenie zespołu</a></li>
+            <li><a class="dropdown-item" href="{% url 'tasks:reassign' %}">Przepisanie klientów</a></li>
+            {% endif %}
+          </ul>
+        </li>
         {% if user.is_owner %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Ustawienia</a>

@@ -190,6 +190,16 @@ Doprecyzowanie działania (etap 3):
   daje dostępu do karty klienta.
 - Masowe przepisanie klientów na innego opiekuna (np. przy odejściu pracownika) — tylko właściciel.
 
+Doprecyzowanie działania (etap 4):
+
+- Termin lub zadanie nieobecnej osoby trafia do zastępcy klienta (a gdy nieobecny jest sam
+  zastępca — do opiekuna), jeśli przypada w czasie nieobecności albo jest zaległy, a osoba jest
+  nieobecna dziś. Zadania bez klienta nie są przekazywane (widzi je właściciel na swoim pulpicie).
+- Pracownik wpisuje tylko własną nieobecność; właściciel — dowolną. Nieobecności się nie usuwa,
+  tylko odwołuje.
+- Zadań ad hoc się nie usuwa — niepotrzebne oznacza się jako „anulowane”.
+- Obciążenie, pulpit właściciela i masowe przepisanie klientów — tylko właściciel.
+
 ### 4.5 Pulpit
 
 **Mój dzień (każdy użytkownik):**

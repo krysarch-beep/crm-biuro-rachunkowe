@@ -1,0 +1,21 @@
+<table class="table table-sm table-hover bg-white border">
+  <thead>
+    <tr><th>Pracownik</th><th class="text-end">Klienci (opiekun)</th><th class="text-end">KPiR</th><th class="text-end">ryczałt</th>
+      <th class="text-end">pełne księgi</th><th class="text-end">zastępca u</th><th class="text-end">otwarte terminy</th>
+      <th class="text-end">zaległe</th><th class="text-end">7 dni</th><th class="text-end">zadania (zaległe)</th></tr>
+  </thead>
+  <tbody>
+  {% for r in workload %}
+    <tr>
+      <td>{{ r.user }} {% if r.absent_today %}<span class="badge text-bg-info">nieobecny(a)</span>{% endif %}</td>
+      <td class="text-end fw-semibold">{{ r.clients }}</td>
+      <td class="text-end">{{ r.kpir }}</td><td class="text-end">{{ r.lump_sum }}</td><td class="text-end">{{ r.full }}</td>
+      <td class="text-end">{{ r.deputy }}</td>
+      <td class="text-end"><a href="{% url 'obligations:deadline_list' %}?responsible={{ r.user.pk }}">{{ r.open }}</a></td>
+      <td class="text-end {% if r.overdue %}text-danger fw-bold{% endif %}">{{ r.overdue }}</td>
+      <td class="text-end">{{ r.week }}</td>
+      <td class="text-end">{{ r.tasks_open }}{% if r.tasks_overdue %} <span class="text-danger fw-bold">({{ r.tasks_overdue }})</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

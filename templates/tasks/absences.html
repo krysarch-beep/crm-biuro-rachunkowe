@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Nieobecności{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Nieobecności</h1>
+<div class="row">
+  <div class="col-lg-7">
+    <table class="table table-sm bg-white border">
+      <thead><tr><th>Pracownik</th><th>Od</th><th>Do</th><th>Uwagi</th><th>Wpisał(a)</th><th></th></tr></thead>
+      <tbody>
+      {% for a in absences %}
+        <tr class="{% if a.is_cancelled %}text-muted text-decoration-line-through{% elif a.start <= today and a.end >= today %}table-info{% endif %}">
+          <td>{{ a.user }}{% if not a.is_cancelled and a.start <= today and a.end >= today %} <span class="badge text-bg-info">teraz</span>{% endif %}</td>
+          <td>{{ a.start|date:"d.m.Y" }}</td><td>{{ a.end|date:"d.m.Y" }}</td>
+          <td>{{ a.note }}</td><td class="small">{{ a.created_by }}</td>
+          <td>{% if not a.is_cancelled and a.end >= today %}{% if user.is_owner or a.user_id == user.pk %}
+            <form method="post" action="{% url 'tasks:absence_cancel' a.pk %}">{% csrf_token %}
+              <button class="btn btn-link btn-sm text-danger p-0" type="submit" onclick="return confirm('Odwołać tę nieobecność?')">odwołaj</button>
+            </form>{% endif %}{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="text-muted text-center py-3">Brak nieobecności.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="form-section" novalidate>{% csrf_token %}
+      <h2>Nowa nieobecność</h2>
+      {% include "includes/form_errors.html" %}
+      {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+      <button class="btn btn-primary" type="submit">Zapisz</button>
+      <p class="small text-muted mt-2 mb-0">W czasie nieobecności terminy i zadania tej osoby pojawią się na pulpicie
+        zastępcy danego klienta (z oznaczeniem „zastępstwo”). {% if not user.is_owner %}Wpisujesz własną nieobecność.{% endif %}</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

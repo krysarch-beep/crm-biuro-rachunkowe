@@ -6,16 +6,18 @@
   <a class="btn btn-outline-secondary me-2" href="{% url 'obligations:grid' %}">Tabela terminów</a>
   <a class="btn btn-outline-secondary" href="{% url 'obligations:deadline_list' %}?responsible={{ user.pk }}">Wszystkie moje terminy</a>
 </div>
-<p class="text-muted small">Terminy, za które odpowiadasz (jako opiekun klienta albo wskazana osoba).</p>
+<p class="text-muted small">Terminy, za które odpowiadasz (jako opiekun klienta albo wskazana osoba), Twoje zadania
+  oraz sprawy osób nieobecnych, które zastępujesz{% if substitutions %} — <strong>w zastępstwie: {{ substitutions }}</strong>{% endif %}.
+  <a href="{% url 'tasks:create' %}">+ Nowe zadanie</a></p>
 
 <h2 class="h5 mt-4 text-danger">Zaległe <span class="badge text-bg-danger">{{ overdue|length }}</span></h2>
-{% include "obligations/_deadline_table.html" with deadlines=overdue empty_text="Brak zaległości. 👍" %}
+{% include "obligations/_agenda_table.html" with items=overdue empty_text="Brak zaległości. 👍" %}
 
 <h2 class="h5 mt-4">Na dziś <span class="badge text-bg-primary">{{ due_today|length }}</span></h2>
-{% include "obligations/_deadline_table.html" with deadlines=due_today empty_text="Nic na dziś." %}
+{% include "obligations/_agenda_table.html" with items=due_today empty_text="Nic na dziś." %}
 
 <h2 class="h5 mt-4">Najbliższe 7 dni <span class="badge text-bg-secondary">{{ upcoming|length }}</span></h2>
-{% include "obligations/_deadline_table.html" with deadlines=upcoming empty_text="Nic w najbliższym tygodniu." %}
+{% include "obligations/_agenda_table.html" with items=upcoming empty_text="Nic w najbliższym tygodniu." %}
 
 <h2 class="h5 mt-4">Moi klienci bez kompletu dokumentów po umówionym dniu <span class="badge text-bg-warning">{{ late_documents|length }}</span></h2>
 {% include "documents/_late_table.html" with records=late_documents %}

@@ -171,7 +171,9 @@ def test_default_items_settings_owner_only(client, anna, owner):
 def test_record_page_flow(client, anna, kpir):
     services.add_client_item(kpir, "Wyciąg", anna)
     login(client, anna)
-    response = client.get(reverse("documents:record_open", args=[kpir.pk, 2026, 10]))
+    confirm = client.get(reverse("documents:record_open", args=[kpir.pk, 2026, 10]))
+    assert confirm.status_code == 200 and not MonthlyRecord.objects.exists()  # GET niczego nie zakłada
+    response = client.post(reverse("documents:record_open", args=[kpir.pk, 2026, 10]))
     record = MonthlyRecord.objects.get()
     assert response.url == reverse("documents:record", args=[record.pk])
     page = client.get(response.url)

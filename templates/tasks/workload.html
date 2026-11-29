@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Obciążenie zespołu{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0 me-auto">Obciążenie zespołu</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'tasks:reassign' %}">Przepisz klientów</a>
+</div>
+<p class="text-muted small">Liczby klientów — tylko aktywni klienci. Terminy liczone wg osoby odpowiedzialnej (domyślnie opiekun klienta).</p>
+{% include "tasks/_workload_table.html" %}
+{% endblock %}
