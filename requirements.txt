@@ -1,0 +1,9 @@
+# Zależności aplikacji (instalacja: pip install -r requirements.txt)
+Django>=5.2,<5.3        # framework: logowanie, baza, formularze (wersja LTS)
+openpyxl>=3.1,<4        # import i eksport plików Excel .xlsx
+
+# Testy
+pytest>=8
+pytest-django>=4.9
+
+# Waitress i WhiteNoise (serwer produkcyjny) — dojdą w etapie 5.

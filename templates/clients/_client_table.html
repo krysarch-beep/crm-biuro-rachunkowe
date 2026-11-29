@@ -1,0 +1,26 @@
+<div class="text-muted small mb-2">Liczba klientów: {{ clients|length }}</div>
+<table class="table table-hover table-sm bg-white border">
+  <thead>
+    <tr><th>Klient</th><th>NIP</th><th>Forma prawna</th><th>Ewidencja</th><th>VAT</th><th>Opiekun</th><th>Zastępca</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+  {% for c in clients %}
+    <tr>
+      <td><a href="{{ c.get_absolute_url }}">{{ c }}</a>{% if c.short_name %}<div class="small text-muted">{{ c.name }}</div>{% endif %}</td>
+      <td class="font-monospace">{{ c.nip }}</td>
+      <td>{{ c.get_legal_form_display }}</td>
+      <td>{{ c.get_bookkeeping_display }}</td>
+      <td>{{ c.get_vat_display }}</td>
+      <td>{{ c.primary_owner }}</td>
+      <td>{{ c.deputy }}</td>
+      <td>
+        {% if c.status == 'active' %}<span class="badge text-bg-success">{{ c.get_status_display }}</span>
+        {% elif c.status == 'suspended' %}<span class="badge text-bg-warning">{{ c.get_status_display }}</span>
+        {% else %}<span class="badge text-bg-secondary">{{ c.get_status_display }}</span>{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8" class="text-center text-muted py-4">Brak klientów spełniających warunki.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

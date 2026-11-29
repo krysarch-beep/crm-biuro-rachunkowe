@@ -1,0 +1,2 @@
+{% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+{% elif form.errors %}<div class="alert alert-danger">Formularz zawiera błędy — popraw zaznaczone pola.</div>{% endif %}

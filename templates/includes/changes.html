@@ -1,0 +1,8 @@
+{% if entry.description %}<div class="text-muted">{{ entry.description }}</div>{% endif %}
+{% if entry.changes %}
+<ul class="list-unstyled small mb-0">
+  {% for label, values in entry.changes.items %}
+  <li><strong>{{ label }}:</strong> {% if entry.action == 'update' %}<span class="text-decoration-line-through text-muted">{{ values.0 }}</span> → {% endif %}{{ values.1 }}</li>
+  {% endfor %}
+</ul>
+{% endif %}

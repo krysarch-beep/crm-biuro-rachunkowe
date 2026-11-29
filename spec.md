@@ -1,6 +1,6 @@
 # Specyfikacja: lokalny CRM dla biura rachunkowego
 
-Wersja 0.2 · 2026-11-29 · status: po uzgodnieniach z właścicielem (rozdz. 9), do ostatecznej akceptacji
+Wersja 0.2 · 2026-11-29 · status: zaakceptowana przez właściciela biura
 
 ## 1. Cel i kontekst
 

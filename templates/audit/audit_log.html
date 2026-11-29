@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Dziennik zmian{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Dziennik zmian</h1>
+<form class="row g-2 align-items-end mb-3" method="get">
+  <div class="col-md-3">
+    <label class="form-label" for="f-user">Kto</label>
+    <select class="form-select" id="f-user" name="user" onchange="this.form.submit()">
+      <option value="">wszyscy</option>
+      {% for u in users %}<option value="{{ u.pk }}" {% if selected_user == u.pk|stringformat:"d" %}selected{% endif %}>{{ u }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+<table class="table table-sm bg-white border">
+  <thead><tr><th style="width: 10rem">Kiedy</th><th style="width: 12rem">Kto</th><th style="width: 18rem">Co</th><th>Klient</th><th>Szczegóły</th></tr></thead>
+  <tbody>
+  {% for entry in page %}
+    <tr>
+      <td>{{ entry.created_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ entry.user|default:"system" }}</td>
+      <td>{{ entry.get_action_display }}: {{ entry.object_type }} „{{ entry.object_repr }}”</td>
+      <td>{% if entry.client %}<a href="{% url 'clients:detail_tab' entry.client.pk 'historia' %}">{{ entry.client }}</a>{% else %}—{% endif %}</td>
+      <td>{% include "includes/changes.html" %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-muted text-center py-3">Brak wpisów.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}
+<nav><ul class="pagination">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?user={{ selected_user }}&strona={{ page.previous_page_number }}">← nowsze</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">strona {{ page.number }} z {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?user={{ selected_user }}&strona={{ page.next_page_number }}">starsze →</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

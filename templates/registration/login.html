@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Logowanie{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-sm-8 col-md-5 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">CRM biura — logowanie</h1>
+        {% if form.errors %}<div class="alert alert-danger">Niepoprawny login lub hasło (albo konto jest nieaktywne).</div>{% endif %}
+        <form method="post">{% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="id_username">Login</label>
+            <input class="form-control" type="text" name="username" id="id_username" autofocus required
+                   autocomplete="username" value="{{ form.username.value|default:'' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_password">Hasło</label>
+            <input class="form-control" type="password" name="password" id="id_password" required
+                   autocomplete="current-password">
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary w-100" type="submit">Zaloguj</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ client }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-start mb-3 gap-2">
+  <div class="me-auto">
+    <h1 class="h3 mb-0">{{ client }}</h1>
+    <div class="text-muted">{{ client.name }} · NIP <span class="font-monospace">{{ client.nip }}</span>
+      · <span class="badge {% if client.status == 'active' %}text-bg-success{% elif client.status == 'suspended' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ client.get_status_display }}</span></div>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'clients:edit' client.pk %}">Edytuj dane</a>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+  {% for key, label, stage, owner_only in tabs %}
+  <li class="nav-item">
+    <a class="nav-link {% if key == tab.0 %}active{% endif %} {% if stage %}text-muted{% endif %}"
+       href="{% if key == 'dane' %}{% url 'clients:detail' client.pk %}{% else %}{% url 'clients:detail_tab' client.pk key %}{% endif %}">{{ label }}</a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if tab.2 %}
+  <div class="alert alert-light border">Ta zakładka będzie dostępna od etapu {{ tab.2 }}.</div>
+{% elif tab.0 == 'dane' %}
+  <div class="row">
+    <div class="col-lg-4">
+      <div class="form-section">
+        <h2>Identyfikacja</h2>
+        <dl class="client-data">
+          <dt>Nazwa pełna</dt><dd>{{ client.name }}</dd>
+          <dt>NIP / REGON / KRS</dt><dd class="font-monospace">{{ client.nip }} / {{ client.regon|default:"—" }} / {{ client.krs|default:"—" }}</dd>
+          <dt>Adres</dt><dd>{{ client.street|default:"—" }}{% if client.postal_code or client.city %}, {{ client.postal_code }} {{ client.city }}{% endif %}</dd>
+          <dt>Początek współpracy</dt><dd>{{ client.cooperation_start|date:"d.m.Y"|default:"—" }}</dd>
+        </dl>
+      </div>
+      <div class="form-section">
+        <h2>Obsługa</h2>
+        <dl class="client-data">
+          <dt>Opiekun</dt><dd>{{ client.primary_owner }}</dd>
+          <dt>Zastępca</dt><dd>{{ client.deputy }}</dd>
+          <dt>Kanał dostarczania dokumentów</dt><dd>{{ client.get_documents_channel_display }}</dd>
+          <dt>Dokumenty do</dt><dd>{% if client.documents_due_day %}{{ client.documents_due_day }}. dnia miesiąca{% else %}—{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="form-section">
+        <h2>Profil podatkowy</h2>
+        <dl class="client-data">
+          <dt>Forma prawna</dt><dd>{{ client.get_legal_form_display }}</dd>
+          <dt>Ewidencja</dt><dd>{{ client.get_bookkeeping_display }}</dd>
+          <dt>Podatek dochodowy / zaliczki</dt><dd>{{ client.get_income_tax_display }} / {{ client.get_advance_payments_display }}</dd>
+          <dt>VAT</dt><dd>{{ client.get_vat_display }}</dd>
+          <dt>VAT-UE / OSS / IOSS</dt><dd>{{ client.vat_eu|yesno:"tak,nie" }} / {{ client.oss|yesno:"tak,nie" }} / {{ client.ioss|yesno:"tak,nie" }}</dd>
+          <dt>Termin płatności ZUS</dt><dd>{{ client.get_zus_payment_day_display|default:"nie dotyczy" }}</dd>
+          <dt>Rok obrotowy</dt><dd>{% if client.fiscal_year_end_month == 12 %}kalendarzowy{% else %}kończy się w miesiącu {{ client.fiscal_year_end_month|stringformat:"02d" }}{% endif %}</dd>
+          {% if client.is_ngo %}
+          <dt>Status OPP / działalność gospodarcza</dt><dd>{{ client.is_opp|yesno:"tak,nie" }} / {{ client.ngo_business_activity|yesno:"tak,nie" }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="form-section">
+        <div class="d-flex align-items-center mb-2">
+          <h2 class="me-auto mb-0">Osoby kontaktowe</h2>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'clients:contact_create' client.pk %}">+ Dodaj</a>
+        </div>
+        {% for c in contacts %}
+        <div class="border-top py-2 {% if not c.is_active %}text-muted{% endif %}">
+          <div class="d-flex">
+            <strong class="me-auto">{{ c.full_name }}</strong>
+            <a class="small me-2" href="{% url 'clients:contact_edit' client.pk c.pk %}">edytuj</a>
+            {% if c.is_active %}
+            <form method="post" action="{% url 'clients:contact_archive' client.pk c.pk %}">{% csrf_token %}
+              <button class="btn btn-link btn-sm p-0 small text-danger" type="submit"
+                      onclick="return confirm('Oznaczyć {{ c.full_name|escapejs }} jako nieaktualną osobę kontaktową?')">oznacz jako nieaktualną</button>
+            </form>
+            {% endif %}
+          </div>
+          {% if c.role %}<div class="small">{{ c.role }}</div>{% endif %}
+          <div class="small">{% if c.phone %}☎ {{ c.phone }}{% endif %} {% if c.email %}✉ <a href="mailto:{{ c.email }}">{{ c.email }}</a>{% endif %}</div>
+          {% if not c.is_active %}<div class="small">(nieaktualna)</div>{% endif %}
+        </div>
+        {% empty %}
+        <div class="text-muted small">Brak osób kontaktowych.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% elif tab.0 == 'notatki' %}
+  {% include "clients/_notes.html" %}
+{% elif tab.0 == 'historia' %}
+  <table class="table table-sm bg-white border">
+    <thead><tr><th style="width: 10rem">Kiedy</th><th style="width: 12rem">Kto</th><th style="width: 14rem">Co</th><th>Szczegóły</th></tr></thead>
+    <tbody>
+    {% for entry in entries %}
+      <tr>
+        <td>{{ entry.created_at|date:"d.m.Y H:i" }}</td>
+        <td>{{ entry.user|default:"system" }}</td>
+        <td>{{ entry.get_action_display }}: {{ entry.object_type }}{% if entry.object_type != 'klient' %} „{{ entry.object_repr }}”{% endif %}</td>
+        <td>{% include "includes/changes.html" %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-muted text-center py-3">Brak zapisanych zmian.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

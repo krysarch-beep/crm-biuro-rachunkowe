@@ -18,8 +18,8 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 
 | Etap | Co powstaje | Status |
 |---|---|---|
-| 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ◐ (czeka na akceptację spec.md v0.2) |
-| 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ☐ |
+| 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ✔ |
+| 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ◐ (do sprawdzenia przez właściciela) |
 | 2 | Terminy i obowiązki + pulpit „mój dzień” | ☐ |
 | 3 | Dokumenty od klientów | ☐ |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
@@ -35,7 +35,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 Po stronie właściciela:
 
 - [x] Przeczytać [spec.md](spec.md), potwierdzić założenia i odpowiedzieć na pytania otwarte
-      (rozdział 9) — odpowiedzi z 2026-11-29; spec.md v0.2 czeka na ostateczną akceptację.
+      (rozdział 9) — odpowiedzi z 2026-11-29; spec.md v0.2 zaakceptowany.
 - [x] ~~Przygotować przykładowy arkusz Excel~~ — biuro nie ma ustalonego układu; CRM dostarczy
       własny szablon kolumn (etap 1).
 - [ ] Zweryfikować listę szablonów obowiązków (załącznik A w spec.md) — dopisać brakujące,
@@ -54,17 +54,20 @@ nic nie trzeba doinstalowywać.
 
 ## Etap 1 — Fundament i kartoteka klientów
 
-- [ ] Szkielet projektu Django, polska lokalizacja, układ strony z menu.
-- [ ] Logowanie, role Właściciel / Pracownik, zarządzanie użytkownikami.
-- [ ] Klient: dane, profil podatkowy, opiekun i zastępca, osoby kontaktowe, notatki.
-- [ ] Lista klientów z wyszukiwaniem i filtrami; karta klienta z zakładkami.
-- [ ] Walidacja NIP; ochrona przed duplikatami.
-- [ ] Import klientów z Excela (podgląd → błędy → zapis) i eksport listy do Excela.
-- [ ] Dziennik zmian.
-- [ ] Skrypt z danymi demonstracyjnymi (zmyśleni klienci i użytkownicy).
+- [x] Szkielet projektu Django, polska lokalizacja, układ strony z menu.
+- [x] Logowanie, role Właściciel / Pracownik, zarządzanie użytkownikami.
+- [x] Klient: dane, profil podatkowy, opiekun i zastępca, osoby kontaktowe, notatki.
+- [x] Lista klientów z wyszukiwaniem i filtrami; karta klienta z zakładkami.
+- [x] Walidacja NIP; ochrona przed duplikatami.
+- [x] Import klientów z Excela (podgląd → błędy → zapis) i eksport listy do Excela.
+- [x] Dziennik zmian.
+- [x] Skrypt z danymi demonstracyjnymi (zmyśleni klienci i użytkownicy).
 
 **Gotowe, gdy:** właściciel loguje się, importuje przykładowy Excel, przegląda i edytuje klientów;
 pracownik nie wchodzi do ustawień.
+
+Stan 2026-11-29: wszystkie pozycje zrobione, 62 testy automatyczne przechodzą, sprawdzone
+w przeglądarce na danych demo. **Czeka na sprawdzenie przez właściciela** (wtedy ✔ w tabeli).
 
 ## Etap 2 — Terminy i obowiązki
 

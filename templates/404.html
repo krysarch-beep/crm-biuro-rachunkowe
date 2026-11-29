@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Nie znaleziono{% endblock %}
+{% block content %}
+<h1 class="h3">Nie znaleziono</h1>
+<p>Tej strony nie ma albo nie masz do niej dostępu.</p>
+<a href="{% url 'home' %}" class="btn btn-primary">Wróć na pulpit</a>
+{% endblock %}

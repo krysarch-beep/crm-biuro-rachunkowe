@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Import klientów{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Import klientów z Excela</h1>
+
+{% if not results %}
+<div class="row">
+  <div class="col-lg-6">
+    <div class="form-section">
+      <h2>Krok 1 — pobierz szablon</h2>
+      <p>Szablon ma arkusz <strong>Klienci</strong> (do wypełnienia, z listami wyboru) i arkusz
+        <strong>Instrukcja</strong> z opisem kolumn. Kolumny oznaczone gwiazdką są wymagane.</p>
+      <a class="btn btn-outline-primary" href="{% url 'clients:import_template' %}">Pobierz szablon (.xlsx)</a>
+    </div>
+    <div class="form-section">
+      <h2>Krok 2 — wczytaj wypełniony plik</h2>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        <input class="form-control mb-3" type="file" name="file" accept=".xlsx" required>
+        <button class="btn btn-primary" type="submit">Wczytaj i sprawdź</button>
+      </form>
+      <p class="small text-muted mt-2 mb-0">Nic nie zostanie zapisane, dopóki nie zobaczysz podglądu i nie potwierdzisz.</p>
+    </div>
+  </div>
+</div>
+{% else %}
+<p>Plik: <strong>{{ file_name }}</strong> · wierszy z klientami: {{ results|length }}
+  {% if error_count %}· <span class="text-danger fw-bold">wiersze z błędami: {{ error_count }}</span>{% endif %}</p>
+
+{% if error_count %}
+<div class="alert alert-danger">
+  Plik zawiera błędy. Popraw je w Excelu i wczytaj plik ponownie — <strong>nic nie zostało zapisane</strong>.
+</div>
+{% else %}
+<div class="alert alert-success d-flex align-items-center">
+  <div class="me-auto">Wszystkie wiersze są poprawne. Sprawdź podgląd i zatwierdź zapis.</div>
+  <form method="post" action="{% url 'clients:import_confirm' %}">{% csrf_token %}
+    <button class="btn btn-success" type="submit">Zapisz {{ results|length }} klientów</button>
+  </form>
+</div>
+{% endif %}
+
+<table class="table table-sm bg-white border">
+  <thead><tr><th>Wiersz</th><th>Nazwa</th><th>NIP</th><th>Opiekun / zastępca</th><th>Wynik</th></tr></thead>
+  <tbody>
+  {% for r in results %}
+    <tr class="{% if not r.ok %}table-danger{% endif %}">
+      <td>{{ r.row_number }}</td>
+      <td>{{ r.name|default:"—" }}</td>
+      <td class="font-monospace">{{ r.nip|default:"—" }}</td>
+      <td>{% if r.ok %}{{ r.form.cleaned_data.primary_owner }} / {{ r.form.cleaned_data.deputy }}{% endif %}</td>
+      <td>{% if r.ok %}<span class="text-success">OK</span>{% else %}
+        <ul class="mb-0 small">{% for e in r.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-outline-secondary" href="{% url 'clients:import' %}">Wczytaj inny plik</a>
+{% endif %}
+{% endblock %}

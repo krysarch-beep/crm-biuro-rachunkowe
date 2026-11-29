@@ -1,0 +1,126 @@
+"""Dane demonstracyjne — WYŁĄCZNIE zmyślone osoby i firmy.
+
+Uruchomienie:  python manage.py seed_demo
+Polecenie można uruchomić wielokrotnie — nie tworzy duplikatów.
+"""
+
+import datetime
+
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from accounts.models import Role, User
+from clients.models import Client, ContactPerson, Note
+from clients.validators import NIP_WEIGHTS
+
+# Wspólne hasło kont demonstracyjnych (tylko do testów na komputerze deweloperskim).
+DEMO_PASSWORD = "Demo-haslo-2026"
+
+DEMO_USERS = [
+    # login, imię, nazwisko, rola
+    ("wlasciciel", "Barbara", "Szefowa", Role.OWNER),
+    ("anowak", "Anna", "Testowa", Role.EMPLOYEE),
+    ("bkowal", "Bartosz", "Próbny", Role.EMPLOYEE),
+    ("cwisniewska", "Celina", "Przykładowa", Role.EMPLOYEE),
+    ("dlis", "Dariusz", "Fikcyjny", Role.EMPLOYEE),
+    ("ezajac", "Ewa", "Zmyślona", Role.EMPLOYEE),
+]
+
+
+def demo_nip(prefix: str) -> str:
+    """Dopisuje cyfrę kontrolną do 9 cyfr; prefiks dobrany tak, by suma nie wynosiła 10."""
+    checksum = sum(int(d) * w for d, w in zip(prefix, NIP_WEIGHTS)) % 11
+    if checksum == 10:
+        raise ValueError(f"Prefiks {prefix} nie daje poprawnego NIP")
+    return prefix + str(checksum)
+
+
+C = Client
+# nazwa, skrót, prefiks NIP, forma, ewidencja, PIT/CIT, zaliczki, VAT, opiekun, zastępca, dodatki
+DEMO_CLIENTS = [
+    ("Piekarnia Pod Kłosem Jan Testowy", "Piekarnia Pod Kłosem", "999000001", C.LegalForm.JDG, C.Bookkeeping.KPIR,
+     C.IncomeTax.PIT_SCALE, C.AdvancePayments.MONTHLY, C.Vat.MONTHLY, "anowak", "bkowal", {"zus_payment_day": 20}),
+    ("Usługi Remontowe Adam Próbka", "Remonty Próbka", "999000002", C.LegalForm.JDG, C.Bookkeeping.LUMP_SUM,
+     C.IncomeTax.LUMP_SUM, C.AdvancePayments.MONTHLY, C.Vat.QUARTERLY, "anowak", "cwisniewska", {"zus_payment_day": 20}),
+    ("Gabinet Fizjoterapii Ola Fikcja", "Fizjo Fikcja", "999000003", C.LegalForm.JDG, C.Bookkeeping.LUMP_SUM,
+     C.IncomeTax.LUMP_SUM, C.AdvancePayments.QUARTERLY, C.Vat.EXEMPT, "bkowal", "anowak", {"zus_payment_day": 20}),
+    ("Programista Tomasz Wymyślony", "IT Wymyślony", "999000004", C.LegalForm.JDG, C.Bookkeeping.LUMP_SUM,
+     C.IncomeTax.LUMP_SUM, C.AdvancePayments.MONTHLY, C.Vat.MONTHLY, "bkowal", "dlis",
+     {"zus_payment_day": 20, "vat_eu": True}),
+    ("Sklep Internetowy Zielony Listek Marta Nibyła", "Zielony Listek", "999000015", C.LegalForm.JDG,
+     C.Bookkeeping.KPIR, C.IncomeTax.PIT_LINEAR, C.AdvancePayments.MONTHLY, C.Vat.MONTHLY, "cwisniewska", "ezajac",
+     {"zus_payment_day": 20, "oss": True}),
+    ("Transport Ciężki Spółka z o.o.", "Transport Ciężki", "999000006", C.LegalForm.LLC, C.Bookkeeping.FULL,
+     C.IncomeTax.CIT, C.AdvancePayments.MONTHLY, C.Vat.MONTHLY, "cwisniewska", "dlis",
+     {"zus_payment_day": 15, "vat_eu": True, "krs": "0000999001"}),
+    ("Nowe Technologie Testowe Spółka z o.o.", "NTT", "999000007", C.LegalForm.LLC, C.Bookkeeping.FULL,
+     C.IncomeTax.CIT_ESTONIAN, C.AdvancePayments.NONE, C.Vat.MONTHLY, "dlis", "ezajac",
+     {"zus_payment_day": 15, "krs": "0000999002"}),
+    ("Hurtownia Owoców Sad Spółka z o.o.", "Hurtownia Sad", "999000008", C.LegalForm.LLC, C.Bookkeeping.FULL,
+     C.IncomeTax.CIT, C.AdvancePayments.QUARTERLY, C.Vat.MONTHLY, "dlis", "anowak",
+     {"zus_payment_day": 15, "fiscal_year_end_month": 6, "krs": "0000999003", "ioss": True}),
+    ("Fundacja Pomocy Zwierzętom Łapa", "Fundacja Łapa", "999000009", C.LegalForm.FOUNDATION, C.Bookkeeping.FULL,
+     C.IncomeTax.CIT, C.AdvancePayments.NONE, C.Vat.EXEMPT, "ezajac", "cwisniewska",
+     {"is_opp": True, "krs": "0000999004"}),
+    ("Stowarzyszenie Miłośników Gór Szczyt", "Stow. Szczyt", "999000010", C.LegalForm.ASSOCIATION,
+     C.Bookkeeping.FULL, C.IncomeTax.CIT, C.AdvancePayments.NONE, C.Vat.EXEMPT, "ezajac", "bkowal",
+     {"krs": "0000999005"}),
+    ("Kwiaciarnia Róża Halina Zmyślona", "Kwiaciarnia Róża", "999000013", C.LegalForm.JDG, C.Bookkeeping.KPIR,
+     C.IncomeTax.PIT_SCALE, C.AdvancePayments.MONTHLY, C.Vat.EXEMPT, "anowak", "ezajac",
+     {"zus_payment_day": 20, "status": C.Status.SUSPENDED}),
+    ("Biuro Projektowe Linia Spółka Jawna", "BP Linia", "999000012", C.LegalForm.OTHER_COMPANY, C.Bookkeeping.FULL,
+     C.IncomeTax.PIT_LINEAR, C.AdvancePayments.MONTHLY, C.Vat.MONTHLY, "wlasciciel", "cwisniewska",
+     {"zus_payment_day": 20, "krs": "0000999006"}),
+]
+
+
+class Command(BaseCommand):
+    help = "Tworzy zmyślonych użytkowników i klientów do testów (bez duplikatów)."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--force", action="store_true",
+                            help="Uruchom mimo wyłączonego trybu deweloperskiego (CRM_DEBUG=0).")
+
+    @transaction.atomic
+    def handle(self, *args, force=False, **options):
+        if not settings.DEBUG and not force:
+            raise CommandError("To polecenie służy tylko do testów (CRM_DEBUG=1). Na serwerze biura go nie uruchamiaj.")
+
+        users = {}
+        for username, first, last, role in DEMO_USERS:
+            user, created = User.objects.get_or_create(
+                username=username, defaults={"first_name": first, "last_name": last, "role": role},
+            )
+            if created:
+                user.set_password(DEMO_PASSWORD)
+                user.save()
+            users[username] = user
+
+        created_clients = 0
+        for idx, (name, short, prefix, form, books, tax, adv, vat, owner, deputy, extra) in enumerate(DEMO_CLIENTS):
+            client, created = Client.objects.get_or_create(
+                nip=demo_nip(prefix),
+                defaults={
+                    "name": name, "short_name": short, "legal_form": form, "bookkeeping": books,
+                    "income_tax": tax, "advance_payments": adv, "vat": vat,
+                    "primary_owner": users[owner], "deputy": users[deputy],
+                    "street": f"ul. Przykładowa {idx + 1}", "postal_code": "00-950", "city": "Testowo",
+                    "cooperation_start": datetime.date(2020 + idx % 6, 1 + idx % 12, 1),
+                    "documents_due_day": 10 if idx % 2 else 7,
+                    **extra,
+                },
+            )
+            if created:
+                created_clients += 1
+                ContactPerson.objects.create(
+                    client=client, full_name=f"Kontakt Testowy {idx + 1}", role="właściciel",
+                    phone=f"500 000 {idx + 1:03d}", email=f"kontakt{idx + 1}@example.com",
+                )
+                Note.objects.create(client=client, author=users[owner],
+                                    text="Klient demonstracyjny — dane zmyślone.")
+
+        self.stdout.write(self.style.SUCCESS(
+            f"Gotowe. Użytkowników demo: {len(users)}, nowych klientów: {created_clients}. "
+            f"Hasło kont demo jest zapisane w pliku clients/management/commands/seed_demo.py."
+        ))

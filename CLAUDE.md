@@ -40,12 +40,23 @@ Właściciel biura **nie programuje**. Jest ekspertem od księgowości, nie od k
 Obowiązują od etapu 1 (po utworzeniu projektu). Aktualizuj tę sekcję, gdy coś się zmieni.
 
 ```powershell
-.\.venv\Scripts\Activate.ps1          # aktywacja środowiska
-python manage.py runserver            # serwer deweloperski: http://localhost:8000
-python manage.py migrate              # zastosowanie zmian w bazie
-python manage.py seed_demo            # dane demonstracyjne (zmyślone)
-pytest                                # testy
+py -3.11 -m venv .venv                                  # jednorazowo: utworzenie środowiska
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py runserver          # serwer deweloperski: http://localhost:8000
+.\.venv\Scripts\python.exe manage.py migrate            # zastosowanie zmian w bazie
+.\.venv\Scripts\python.exe manage.py seed_demo          # dane demonstracyjne (zmyślone)
+.\.venv\Scripts\python.exe -m pytest                    # testy
 ```
+
+Polecenia podajemy właścicielowi z pełną ścieżką `.\.venv\Scripts\python.exe` — nie wymaga to
+aktywacji środowiska (którą PowerShell często blokuje).
+
+- Konfiguracja komputera: plik `.env` (wzór: `.env.example`). Baza danych domyślnie w
+  `%USERPROFILE%\crm-dane` (na komputerze deweloperskim: `crm-dane-dev`, ustawione w `.env`).
+- Konta demo z `seed_demo`: loginy i hasło w `clients/management/commands/seed_demo.py`.
+- Uprawnienia: `accounts/permissions.py` (`owner_required`) i `Client.objects.visible_to(user)` —
+  każde zapytanie o klientów w widokach idzie przez `visible_to`.
+- Dziennik zmian: `audit/services.py` (`snapshot` przed zmianą, `log_update` / `log_create` po).
 
 ## Struktura projektu (docelowa)
 

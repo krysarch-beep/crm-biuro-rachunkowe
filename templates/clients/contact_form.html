@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="col-md-8 col-lg-5">
+  <h1 class="h3 mb-1">{{ title }}</h1>
+  <p class="text-muted">Klient: <a href="{{ client.get_absolute_url }}">{{ client }}</a></p>
+  <form method="post" class="form-section" novalidate>{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    <button class="btn btn-primary" type="submit">Zapisz</button>
+    <a class="btn btn-link" href="{{ client.get_absolute_url }}">Anuluj</a>
+  </form>
+</div>
+{% endblock %}

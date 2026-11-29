@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Użytkownicy{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0 me-auto">Użytkownicy</h1>
+  <a class="btn btn-primary" href="{% url 'accounts:user_create' %}">+ Nowy użytkownik</a>
+</div>
+<table class="table table-hover bg-white border">
+  <thead><tr><th>Imię i nazwisko</th><th>Login</th><th>Rola</th><th>E-mail</th><th>Konto</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr class="{% if not u.is_active %}text-muted{% endif %}">
+      <td>{{ u.get_full_name|default:"—" }}</td>
+      <td>{{ u.username }}</td>
+      <td>{{ u.get_role_display }}</td>
+      <td>{{ u.email|default:"—" }}</td>
+      <td>{% if u.is_active %}<span class="badge text-bg-success">aktywne</span>{% else %}<span class="badge text-bg-secondary">nieaktywne</span>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user_edit' u.pk %}">Edytuj</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_set_password' u.pk %}">Nowe hasło</a>
+        {% if u != user %}
+        <form class="d-inline" method="post" action="{% url 'accounts:user_toggle_active' u.pk %}">{% csrf_token %}
+          <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit"
+                  onclick="return confirm('{% if u.is_active %}Dezaktywować konto {{ u|escapejs }}? Osoba nie zaloguje się, ale jej historia zostanie.{% else %}Aktywować konto {{ u|escapejs }}?{% endif %}')">
+            {% if u.is_active %}Dezaktywuj{% else %}Aktywuj{% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

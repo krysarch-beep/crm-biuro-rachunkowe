@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Pulpit{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Dzień dobry, {{ user.first_name|default:user.username }}</h1>
+<div class="row g-3">
+  <div class="col-md-4">
+    <a class="card text-decoration-none h-100" href="{% url 'clients:list' %}">
+      <div class="card-body">
+        <div class="text-muted">Moi klienci (jako opiekun)</div>
+        <div class="display-6">{{ my_clients }}</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a class="card text-decoration-none h-100" href="{% url 'clients:list' %}">
+      <div class="card-body">
+        <div class="text-muted">Klienci, w których zastępuję</div>
+        <div class="display-6">{{ deputy_clients }}</div>
+      </div>
+    </a>
+  </div>
+</div>
+<p class="text-muted mt-4">Terminy i zadania pojawią się tutaj w etapie 2 („mój dzień”).</p>
+{% endblock %}

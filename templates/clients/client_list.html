@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Klienci{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0 me-auto">Klienci</h1>
+  {% if user.is_owner %}
+  <a class="btn btn-outline-secondary" href="{% url 'clients:export' %}" onclick="this.href=this.href.split('?')[0]+window.location.search">Eksport do Excela</a>
+  <a class="btn btn-outline-secondary" href="{% url 'clients:import' %}">Import z Excela</a>
+  <a class="btn btn-primary" href="{% url 'clients:create' %}">+ Nowy klient</a>
+  {% endif %}
+</div>
+{% if not user.is_owner %}
+<p class="text-muted small">Widzisz klientów, których jesteś opiekunem lub zastępcą.</p>
+{% endif %}
+<form class="row g-2 align-items-end mb-3" method="get" action="{% url 'clients:list' %}"
+      hx-get="{% url 'clients:list' %}" hx-target="#client-table" hx-push-url="true"
+      hx-trigger="input changed delay:300ms from:input[type=search], change from:select, submit">
+  <div class="col-md-3">{{ form.q.label_tag }}{{ form.q }}</div>
+  {% if form.owner %}<div class="col-md-2">{{ form.owner.label_tag }}{{ form.owner }}</div>{% endif %}
+  <div class="col-md-2">{{ form.legal_form.label_tag }}{{ form.legal_form }}</div>
+  <div class="col-md-2">{{ form.bookkeeping.label_tag }}{{ form.bookkeeping }}</div>
+  <div class="col-md-2">{{ form.status.label_tag }}{{ form.status }}</div>
+  <div class="col-md-1"><a class="btn btn-link" href="{% url 'clients:list' %}">Wyczyść</a></div>
+</form>
+<div id="client-table">{% include "clients/_client_table.html" %}</div>
+{% endblock %}
