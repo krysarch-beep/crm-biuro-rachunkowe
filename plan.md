@@ -176,6 +176,14 @@ Stan 2026-11-29: wszystkie pozycje zrobione (zrobione na danych demo — instala
 Stan 2026-11-29: wszystkie pozycje zrobione (na danych demo), 181 testów automatycznych przechodzi
 (w tym brak dostępu pracownika do modułu), sprawdzone w przeglądarce. Zaakceptowane przez właściciela 2026-11-29.
 
+## Wersja 1.0 na GitHub (2026-11-29, na prośbę właściciela)
+
+- [x] Publiczne repozytorium `krysarch-beep/crm-biuro-rachunkowe`, wydanie v1.0, strona GitHub Pages (`docs/`).
+- [x] Wersja demo w przeglądarce (`docs/demo`): Django uruchamiane w Pyodide, zmyślone dane z `seed_demo`,
+  szybkie logowanie kontami demo. To tylko pokaz, nie wersja biurowa. Pobiera Pythona i Django z internetu
+  (CDN jsDelivr, PyPI), więc zasada „pełnej lokalności” jej nie dotyczy. Dane istnieją wyłącznie
+  w przeglądarce odwiedzającego. Po zmianach w kodzie trzeba ją przebudować: `scripts\zbuduj_demo.py`.
+
 ## Etap 8 — Przegląd i dalszy rozwój
 
 Po 3 miesiącach pracy: co działa, co przeszkadza, co dodać. Kandydaci (dziś poza zakresem):

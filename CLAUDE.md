@@ -62,6 +62,14 @@ aktywacji środowiska (którą PowerShell często blokuje).
   `obligations/migrations/0002_initial_templates.py`. Generowanie ręczne:
   `.\.venv\Scripts\python.exe manage.py generate_deadlines`.
 
+### GitHub i wersja demo
+
+- Repozytorium: `krysarch-beep/crm-biuro-rachunkowe` (publiczne — tym bardziej żadnych prawdziwych danych).
+  Strona: https://krysarch-beep.github.io/crm-biuro-rachunkowe/ (GitHub Pages z folderu `docs/`).
+- Demo w przeglądarce: `docs/demo` (Pyodide + `config/settings_demo.py` + `config/demo_bridge.py`).
+  Po zmianach w kodzie aplikacji przebuduj: `.\.venv\Scripts\python.exe scripts\zbuduj_demo.py`
+  i sprawdź lokalnie (`.claude/launch.json` → „demo-pages”, http://localhost:8002/demo/).
+
 ### Produkcja (od etapu 5)
 
 Ten sam komputer jest serwerem biura, ale produkcja jest **oddzielona** od pracy deweloperskiej:

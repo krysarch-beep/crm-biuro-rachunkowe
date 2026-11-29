@@ -6,6 +6,8 @@ zewnętrznych usług.
 
 **Strona projektu:** https://krysarch-beep.github.io/crm-biuro-rachunkowe/
 
+**Wersja demo w przeglądarce (logowanie, zmyślone dane):** https://krysarch-beep.github.io/crm-biuro-rachunkowe/demo/
+
 ## Co potrafi (wersja 1.0)
 
 - **Kartoteka klientów:** profil podatkowy, osoby kontaktowe, notatki, import i eksport Excel.
@@ -41,6 +43,9 @@ Potem otwórz http://localhost:8001. Konta demonstracyjne są opisane w
 `clients/management/commands/seed_demo.py`.
 
 Testy: `.\.venv\Scripts\python.exe -m pytest`
+
+Wersja demo na GitHub Pages (`docs/demo`) uruchamia Django w przeglądarce (Pyodide). Po zmianach w kodzie
+przebuduj ją: `.\.venv\Scripts\python.exe scripts\zbuduj_demo.py`
 
 ## Dokumentacja
 

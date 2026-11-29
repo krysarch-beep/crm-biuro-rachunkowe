@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — CRM biura rachunkowego v1.0</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5d6677; --line:#e3e6ec; --accent:#1f5fbf; --soft:#e8f0fc; --err:#b42318; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text);
+         display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px; background: var(--card);
+         border-bottom: 1px solid var(--line); }
+  .bar h1 { font-size: 15px; margin: 0; white-space: nowrap; }
+  .bar h1 a { color: inherit; text-decoration: none; }
+  .tag { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--soft); padding: 2px 8px; border-radius: 99px; }
+  .accounts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .accounts span.lbl { color: var(--muted); margin-right: 2px; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text);
+           padding: 3px 10px; border-radius: 6px; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.owner { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .spacer { flex: 1; }
+  .hint { color: var(--muted); font-size: 12px; }
+  main { flex: 1; position: relative; min-height: 0; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; background: #fff; }
+  #loader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; max-width: 520px; width: calc(100% - 32px); }
+  .box h2 { margin: 0 0 6px; font-size: 20px; }
+  .box p { color: var(--muted); margin: 0 0 16px; }
+  ol#steps { margin: 0; padding-left: 20px; }
+  ol#steps li { color: var(--muted); padding: 2px 0; }
+  ol#steps li.now { color: var(--text); font-weight: 600; }
+  ol#steps li.done { color: var(--muted); }
+  ol#steps li.done::after { content: " ✓"; color: #1d7a46; }
+  .progress { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 18px; }
+  .progress div { height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+  .error { color: var(--err); white-space: pre-wrap; margin-top: 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1><a href="../">CRM biura rachunkowego</a></h1>
+  <span class="tag">demo v1.0</span>
+  <div class="accounts" id="accounts"><span class="lbl">Zaloguj jako:</span></div>
+  <span class="spacer"></span>
+  <span class="hint" id="pwd-hint"></span>
+  <button id="reset" title="Wczytuje dane demonstracyjne od nowa">Zacznij od nowa</button>
+</div>
+<main>
+  <iframe id="app" title="Aplikacja CRM (demo)"></iframe>
+  <div id="loader">
+    <div class="box">
+      <h2>Uruchamiam wersję demo…</h2>
+      <p>Cały program działa w Twojej przeglądarce, na zmyślonych danych. Nic nie jest nigdzie wysyłane,
+        a po odświeżeniu strony dane wracają do stanu początkowego. Pierwsze uruchomienie trwa zwykle 20–60 sekund.</p>
+      <ol id="steps">
+        <li>Przygotowanie przeglądarki</li>
+        <li>Pobieranie Pythona (ok. 10 MB)</li>
+        <li>Pobieranie Django i bibliotek</li>
+        <li>Wczytanie programu CRM</li>
+        <li>Tworzenie danych demonstracyjnych</li>
+      </ol>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="error" id="error"></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.4/full/pyodide.js"></script>
+<script>
+(() => {
+  const BASE = new URL('./', location.href);
+  const APP_PATH = new URL('app', BASE).pathname;        // …/demo/app
+  const STATIC_URL = new URL('static/', BASE).pathname;  // …/demo/static/
+  const DEBUG = new URLSearchParams(location.search).has('debug');
+  const frame = document.getElementById('app');
+  const steps = [...document.querySelectorAll('#steps li')];
+  let bridge = null;
+  let pendingLogin = null;
+  let resolveReady;
+  const ready = new Promise((r) => { resolveReady = r; });
+
+  function step(i) {
+    steps.forEach((li, n) => { li.className = n < i ? 'done' : n === i ? 'now' : ''; });
+    document.getElementById('bar').style.width = `${Math.round((i / steps.length) * 100)}%`;
+  }
+  function fail(err) {
+    console.error(err);
+    document.getElementById('error').textContent =
+      'Nie udało się uruchomić demo. Spróbuj odświeżyć stronę lub użyj aktualnej przeglądarki (Chrome, Edge, Firefox).\n\n' + err;
+  }
+
+  // Odpowiadanie na żądania przekazane przez Service Worker.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', async (event) => {
+      const msg = event.data;
+      if (!msg || msg.type !== 'crm-request') return;
+      const port = event.ports[0];
+      await ready;
+      let reply;
+      try {
+        const body = msg.body ? new Uint8Array(msg.body) : null;
+        const res = bridge.handle(msg.method, msg.path, msg.query, msg.headers, body);
+        const obj = res.toJs({ dict_converter: Object.fromEntries });
+        res.destroy();
+        const bytes = new Uint8Array(obj.body);   // kopia poza pamięcią Pyodide
+        reply = { status: obj.status, headers: obj.headers, body: bytes.buffer };
+      } catch (err) {
+        console.error(err);
+        const text = new TextEncoder().encode('Błąd wersji demo:\n\n' + err);
+        reply = { status: 500, headers: [['Content-Type', 'text/plain; charset=utf-8']], body: text.buffer };
+      }
+      port.postMessage(reply, [reply.body]);
+    });
+    navigator.serviceWorker.startMessages();
+  }
+
+  function waitActivated(reg) {
+    return new Promise((resolve) => {
+      const sw = reg.installing || reg.waiting || reg.active;
+      if (sw.state === 'activated') return resolve();
+      sw.addEventListener('statechange', () => { if (sw.state === 'activated') resolve(); });
+    });
+  }
+
+  // Szybkie logowanie kontem demo: wypełnia formularz logowania w ramce.
+  function loginAs(username) {
+    if (!bridge) return;
+    pendingLogin = username;
+    bridge.reset_cookies();
+    frame.src = 'app/';
+  }
+  frame.addEventListener('load', () => {
+    let doc;
+    try { doc = frame.contentDocument; } catch { return; }
+    if (!doc || !pendingLogin) return;
+    const user = doc.querySelector('input[name="username"]');
+    const pass = doc.querySelector('input[name="password"]');
+    if (!user || !pass) return;
+    const acc = accounts.find((a) => a[0] === pendingLogin);
+    pendingLogin = null;
+    user.value = acc[0];
+    pass.value = acc[3];
+    user.form.requestSubmit ? user.form.requestSubmit() : user.form.submit();
+  });
+
+  let accounts = [];
+  function renderAccounts() {
+    const box = document.getElementById('accounts');
+    for (const [username, name, role] of accounts) {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.title = `${role} — login: ${username}`;
+      if (/właściciel/i.test(role)) b.className = 'owner';
+      b.addEventListener('click', () => loginAs(username));
+      box.appendChild(b);
+    }
+    document.getElementById('pwd-hint').textContent =
+      `Hasło do każdego konta: ${accounts[0][3]}`;
+  }
+
+  document.getElementById('reset').addEventListener('click', () => location.reload());
+
+  async function main() {
+    if (!('serviceWorker' in navigator)) throw new Error('Ta przeglądarka nie obsługuje Service Worker.');
+    step(0);
+    const reg = await navigator.serviceWorker.register('sw.js', { scope: './app/' });
+    await waitActivated(reg);
+
+    step(1);
+    const pyodide = await loadPyodide();
+    step(2);
+    await pyodide.loadPackage(['micropip', 'sqlite3', 'tzdata']);
+    const micropip = pyodide.pyimport('micropip');
+    await micropip.install(['django>=5.2,<5.3', 'openpyxl']);
+
+    step(3);
+    const zip = await fetch('crm.zip', { cache: 'no-cache' });
+    if (!zip.ok) throw new Error('Nie można pobrać crm.zip');
+    pyodide.unpackArchive(await zip.arrayBuffer(), 'zip', { extractDir: '/app' });
+
+    step(4);
+    pyodide.globals.set('CFG', pyodide.toPy({ app: APP_PATH, host: location.host, static: STATIC_URL, debug: DEBUG }));
+    pyodide.runPython(`
+import os, sys
+sys.path.insert(0, '/app')
+os.environ['DJANGO_SETTINGS_MODULE'] = 'config.settings_demo'
+os.environ['CRM_DEMO_STATIC_URL'] = CFG['static']
+if CFG['debug']:
+    os.environ['CRM_DEBUG'] = '1'
+from config import demo_bridge
+demo_bridge.start(CFG['app'], CFG['host'], '/app/_demo/empty.sqlite3')
+`);
+    bridge = pyodide.pyimport('config.demo_bridge');
+    accounts = bridge.demo_accounts().toJs();
+    renderAccounts();
+    resolveReady();
+
+    step(steps.length);
+    frame.src = 'app/';
+    frame.addEventListener('load', () => { document.getElementById('loader').remove(); }, { once: true });
+  }
+
+  main().catch(fail);
+})();
+</script>
+</body>
+</html>
