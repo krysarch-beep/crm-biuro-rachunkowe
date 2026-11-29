@@ -42,7 +42,7 @@ Obowiązują od etapu 1 (po utworzeniu projektu). Aktualizuj tę sekcję, gdy co
 ```powershell
 py -3.11 -m venv .venv                                  # jednorazowo: utworzenie środowiska
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py runserver          # serwer deweloperski: http://localhost:8000
+.\.venv\Scripts\python.exe manage.py runserver 8001     # wersja testowa (demo): http://localhost:8001
 .\.venv\Scripts\python.exe manage.py migrate            # zastosowanie zmian w bazie
 .\.venv\Scripts\python.exe manage.py seed_demo          # dane demonstracyjne (zmyślone)
 .\.venv\Scripts\python.exe -m pytest                    # testy
@@ -65,6 +65,9 @@ aktywacji środowiska (którą PowerShell często blokuje).
 ### Produkcja (od etapu 5)
 
 Ten sam komputer jest serwerem biura, ale produkcja jest **oddzielona** od pracy deweloperskiej:
+
+- **Port 8000 należy do produkcji.** Wersję testową uruchamiaj wyłącznie na porcie 8001
+  (`.claude/launch.json`), inaczej zablokuje serwer biura i zmyli sprawdzanie instalacji.
 
 - Folder roboczy (tu pracujemy): `C:\crm kurs`, baza demo `%USERPROFILE%\crm-dane-dev`.
 - Produkcja: program `C:\crm-aplikacja` (klon Git tego repozytorium, gałąź `main`),

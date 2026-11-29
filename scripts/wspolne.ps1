@@ -40,12 +40,25 @@ function Invoke-Manage {
 }
 
 function Test-Serwer([int]$Port = 8000) {
-    # Sprawdza, czy strona logowania odpowiada (do 30 sekund).
+    # Sprawdza (do 30 sekund), czy odpowiada SERWER BIURA — rozpoznaje go po nagłówku "Server: CRM",
+    # żeby nie pomylić go z wersją testową lub inną aplikacją na tym samym porcie.
     for ($i = 0; $i -lt 15; $i++) {
         try {
             $r = Invoke-WebRequest -Uri "http://localhost:$Port/logowanie/" -UseBasicParsing -TimeoutSec 3
-            if ($r.StatusCode -eq 200) { return $true }
-        } catch { Start-Sleep -Seconds 2 }
+            if ($r.StatusCode -eq 200 -and $r.Headers["Server"] -eq "CRM") { return $true }
+        } catch { }
+        Start-Sleep -Seconds 2
     }
     return $false
+}
+
+function Assert-PortWolny([int]$Port = 8000) {
+    # Port może zajmować tylko serwer biura (zadanie Harmonogramu). Inny program = błąd instalacji.
+    $zajety = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+    foreach ($polaczenie in $zajety) {
+        $proces = Get-CimInstance Win32_Process -Filter "ProcessId=$($polaczenie.OwningProcess)"
+        if ($proces.CommandLine -notlike "*manage.py*serve*" -or $proces.CommandLine -like "*runserver*") {
+            throw "Port $Port zajmuje inny program: $($proces.CommandLine). Zamknij go i uruchom skrypt ponownie."
+        }
+    }
 }

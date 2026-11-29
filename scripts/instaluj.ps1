@@ -119,6 +119,8 @@ Register-ScheduledTask -TaskName $ZadanieKopia -Action $akcjaKopia -Principal $u
 Write-Ok "zadania: '$ZadanieSerwer' (przy starcie komputera), '$ZadanieKopia' (codziennie $GodzinaKopii i po starcie)"
 
 Stop-ScheduledTask -TaskName $ZadanieSerwer -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
+Assert-PortWolny $Port
 Start-ScheduledTask -TaskName $ZadanieSerwer
 if (Test-Serwer $Port) {
     Write-Ok "serwer działa"
