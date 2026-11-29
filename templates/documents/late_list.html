@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dokumenty po terminie{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-2">
+  <h1 class="h3 mb-0 me-auto">Dokumenty po terminie dostarczenia <span class="badge text-bg-warning">{{ records|length }}</span></h1>
+  <a class="btn {% if only_mine %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{% if not only_mine %}moje=1{% endif %}">Tylko moi klienci</a>
+  <a class="btn btn-outline-secondary" href="{% url 'documents:table' %}">Tabela miesięcy</a>
+</div>
+<p class="text-muted small">Klienci, którzy minęli umówiony dzień dostarczenia i nie mają kompletu dokumentów.
+  Klienci bez umówionego dnia (karta klienta → Edytuj dane → „Dzień dostarczenia dokumentów”) nie pojawiają się tutaj.</p>
+{% include "documents/_late_table.html" %}
+{% endblock %}

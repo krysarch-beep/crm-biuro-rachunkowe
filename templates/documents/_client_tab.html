@@ -1,0 +1,58 @@
+<div class="row">
+  <div class="col-xl-4">
+    <div class="form-section">
+      <h2>Lista dokumentów oczekiwanych co miesiąc</h2>
+      {% for i in doc_items %}{% if i.is_active %}
+      <div class="d-flex align-items-center border-top py-1">
+        <div class="me-auto">{{ i.name }}</div>
+        <form method="post" action="{% url 'documents:client_item_deactivate' client.pk i.pk %}">{% csrf_token %}
+          <button class="btn btn-link btn-sm text-danger" type="submit"
+                  onclick="return confirm('Wyłączyć pozycję „{{ i.name|escapejs }}”? W bieżących kartach dostanie status „nie dotyczy”.')">wyłącz</button>
+        </form>
+      </div>
+      {% endif %}{% empty %}
+      <div class="text-muted small mb-2">Lista jest pusta.</div>
+      {% endfor %}
+      {% if default_doc_items %}
+      <form method="post" action="{% url 'documents:client_items_defaults' client.pk %}" class="mt-2">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-primary" type="submit"
+                title="{% for d in default_doc_items %}{{ d.name }}&#10;{% endfor %}">Dodaj domyślne pozycje dla tego typu klienta</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'documents:client_item_add' client.pk %}" class="d-flex gap-2 mt-2">{% csrf_token %}
+        {{ item_form.name }}
+        <button class="btn btn-sm btn-outline-primary text-nowrap" type="submit">Dodaj</button>
+      </form>
+      <div class="small text-muted mt-2">Nowa pozycja trafia też do niezamkniętych kart od {{ collection.1|stringformat:"02d" }}/{{ collection.0 }}.</div>
+    </div>
+    <div class="form-section">
+      <h2>Zbiorcza lista braków</h2>
+      {% include "includes/copy_box.html" with text=client_missing_text box_id="missing-client" rows=6 empty_text="Klient dostarczył wszystko." %}
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="d-flex align-items-center mb-2">
+      <h2 class="h6 text-uppercase text-muted me-auto mb-0">Karty miesiąca</h2>
+      {% if not collection_record %}
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'documents:record_open' client.pk collection.0 collection.1 %}">Załóż kartę za {{ collection.1|stringformat:"02d" }}/{{ collection.0 }}</a>
+      {% endif %}
+    </div>
+    <table class="table table-sm table-hover bg-white border">
+      <thead><tr><th>Okres</th><th>Dokumenty</th><th>Termin</th><th>Komplet</th><th>Księgowanie</th><th>Brakuje</th></tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td><a href="{% url 'documents:record' r.pk %}">{{ r.period_label }}</a></td>
+          <td>{% with y=r.period_year m=r.period_month %}{% include "documents/_cell.html" %}{% endwith %}</td>
+          <td class="{% if r.late %}text-danger fw-semibold{% endif %}">{{ r.due_date|date:"d.m.Y"|default:"—" }}</td>
+          <td>{{ r.complete_on|date:"d.m.Y"|default:"—" }}</td>
+          <td>{{ r.get_booking_status_display }}</td>
+          <td class="small">{% for i in r.items.all %}{% if i.status == 'missing' %}{{ i.name }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-muted text-center py-3">Brak kart miesiąca.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -13,6 +13,7 @@ urlpatterns = [
     path("haslo/zmienione/", auth_views.PasswordChangeDoneView.as_view(), name="password_change_done"),
     path("klienci/", include("clients.urls")),
     path("", include("obligations.urls")),
+    path("", include("documents.urls")),
     path("ustawienia/uzytkownicy/", include("accounts.urls")),
     path("ustawienia/dziennik/", audit_log, name="audit_log"),
 ]

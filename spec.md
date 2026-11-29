@@ -162,6 +162,19 @@ Widoki:
 - lista „po terminie dostarczenia” — klienci, którzy minęli umówiony dzień i nie mają kompletu,
 - zbiorcza lista braków dla klienta (do skopiowania do e-maila pisanego ręcznie).
 
+Doprecyzowanie działania (etap 3):
+
+- Dokumenty za miesiąc M zbieramy w miesiącu M+1; umówiony dzień dostarczenia liczy się
+  w miesiącu M+1 (np. „do 10.” → dokumenty za październik do 10 listopada). Bieżący okres
+  zbierania = poprzedni miesiąc. **Do potwierdzenia przez właściciela.**
+- Karty miesiąca zakładają się automatycznie dla aktywnych klientów za bieżący okres zbierania;
+  starsze można założyć ręcznie z tabeli.
+- Status dokumentów wynika z listy kontrolnej (wszystkie dostarczone = komplet, część = częściowe);
+  pozycje „nie dotyczy” są pomijane. Klient bez listy kontrolnej — status ustawia się ręcznie.
+- Klient bez umówionego dnia dostarczenia nie trafia na listę „po terminie”.
+- Domyślna lista dokumentów (Ustawienia → Domyślna lista dokumentów) to propozycja startowa
+  do weryfikacji przez właściciela.
+
 ### 4.4 Podział pracy w zespole
 
 - Każdy klient ma opiekuna głównego i zastępcę.

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Domyślna lista dokumentów{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Domyślna lista dokumentów</h1>
+<p class="text-muted small">Pozycje proponowane przy zakładaniu listy kontrolnej klienta (karta klienta → „Dokumenty” →
+  „Dodaj domyślne pozycje”). Zmiana tutaj nie zmienia list już ustawionych u klientów.</p>
+<div class="row">
+  <div class="col-lg-7">
+    <table class="table table-sm table-hover bg-white border">
+      <thead><tr><th>Dokument</th><th>Dotyczy</th><th></th></tr></thead>
+      <tbody>
+      {% for i in items %}
+        <tr class="{% if not i.is_active %}text-muted{% endif %}">
+          <td>{{ i.name }}{% if not i.is_active %} <span class="badge text-bg-secondary">wyłączona</span>{% endif %}</td>
+          <td class="small">{{ i.conditions_summary }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{% url 'documents:default_item_edit' i.pk %}">Edytuj</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" class="form-section" novalidate>{% csrf_token %}
+      <h2>{% if item %}Edycja: {{ item }}{% else %}Nowa pozycja{% endif %}</h2>
+      {% include "includes/form_errors.html" %}
+      {% include "includes/field.html" with field=form.name %}
+      <div class="row">
+        {% for field in form %}{% if field.widget_type == "checkboxselectmultiple" %}
+        <div class="col-md-6 mb-3">
+          <div class="form-label fw-semibold">{{ field.label }}</div>
+          {% for option in field %}<div class="form-check">{{ option.tag }}<label class="form-check-label" for="{{ option.id_for_label }}">{{ option.choice_label }}</label></div>{% endfor %}
+          <div class="form-text">{{ field.help_text }}</div>
+        </div>
+        {% endif %}{% endfor %}
+      </div>
+      <div class="row">
+        <div class="col-md-6">{% include "includes/field.html" with field=form.sort_order %}</div>
+        <div class="col-md-6 pt-md-4">{% include "includes/field.html" with field=form.is_active %}</div>
+      </div>
+      <button class="btn btn-primary" type="submit">Zapisz</button>
+      {% if item %}<a class="btn btn-link" href="{% url 'documents:default_items' %}">Nowa pozycja</a>{% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dokumenty{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+  <h1 class="h3 mb-0 me-auto">Dokumenty od klientów</h1>
+  <a class="btn btn-warning" href="{% url 'documents:late' %}">Po terminie dostarczenia</a>
+  <a class="btn {% if only_mine %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?{% if not only_mine %}moje=1{% endif %}">Tylko moi klienci</a>
+</div>
+<p class="text-muted small mb-2">Teraz zbieramy dokumenty za <strong>{{ collection.1|stringformat:"02d" }}/{{ collection.0 }}</strong>.
+  Kliknij komórkę, aby otworzyć kartę miesiąca.</p>
+<div class="legend small mb-2">
+  <span class="doc-cell doc-complete d-inline-block px-2">✓ komplet</span>
+  <span class="doc-cell doc-partial d-inline-block px-2">½ częściowe</span>
+  <span class="doc-cell doc-missing d-inline-block px-2">✗ brak</span>
+  <span class="doc-cell doc-late d-inline-block px-2">po terminie</span>
+  <span class="ms-2 text-muted">księgowanie: ✎ w toku · 📗 zaksięgowano · 🔒 zamknięto</span>
+</div>
+<div class="table-responsive">
+<table class="table table-sm table-bordered bg-white grid-table">
+  <thead>
+    <tr><th class="client-col">Klient</th><th>Dokumenty do</th>
+      {% for y, m in periods %}<th class="text-center {% if y == collection.0 and m == collection.1 %}table-primary{% endif %}">{{ m|stringformat:"02d" }}/{{ y|stringformat:"d"|slice:"2:" }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for client, cells in table %}
+    <tr>
+      <td class="client-col"><a href="{% url 'clients:detail_tab' client.pk 'dokumenty' %}">{{ client }}</a>
+        <div class="small text-muted">{{ client.primary_owner }}</div></td>
+      <td class="small text-nowrap">{% if client.documents_due_day %}{{ client.documents_due_day }}. dnia{% else %}<span class="text-muted">nie ustalono</span>{% endif %}</td>
+      {% for y, m, r in cells %}<td>{% include "documents/_cell.html" %}</td>{% endfor %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="14" class="text-muted text-center py-3">Brak klientów.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

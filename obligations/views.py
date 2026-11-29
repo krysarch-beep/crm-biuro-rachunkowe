@@ -50,8 +50,11 @@ def my_day(request):
     today = timezone.localdate()
     mine = _deadlines_for(request.user).assigned_to(request.user).open()
     week_end = today + datetime.timedelta(days=7)
+    from documents.views import dashboard_late_records
+
     return render(request, "obligations/my_day.html", {
         "today": today,
+        "late_documents": dashboard_late_records(request.user, today),
         "overdue": mine.filter(due_date__lt=today),
         "due_today": mine.filter(due_date=today),
         "upcoming": mine.filter(due_date__gt=today, due_date__lte=week_end),

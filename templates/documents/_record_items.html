@@ -1,0 +1,26 @@
+<div id="record-items">
+  <div class="d-flex align-items-center mb-2">
+    <h2 class="me-auto mb-0">Dokumenty</h2>
+    <span class="doc-cell d-inline-block px-2 {% if record.docs_status == 'complete' %}doc-complete{% elif record.docs_status == 'partial' %}doc-partial{% else %}doc-missing{% endif %}">{{ record.get_docs_status_display }}</span>
+  </div>
+  {% for i in items %}
+  <div class="d-flex align-items-center border-top py-1 gap-2">
+    <div class="me-auto {% if i.status == 'na' %}text-muted text-decoration-line-through{% endif %}">{{ i.name }}
+      {% if i.delivered_on %}<span class="small text-muted">· {{ i.delivered_on|date:"d.m.Y" }}</span>{% endif %}</div>
+    <div class="btn-group btn-group-sm" role="group">
+      {% for value, label in i.status_choices %}
+      <button type="button" class="btn {% if i.status == value %}{% if value == 'delivered' %}btn-success{% elif value == 'missing' %}btn-danger{% else %}btn-secondary{% endif %}{% else %}btn-outline-secondary{% endif %}"
+              hx-post="{% url 'documents:item_set_status' i.pk %}" hx-vals='{"status": "{{ value }}"}'
+              hx-target="#record-items" hx-swap="outerHTML" {% if i.status == value %}disabled{% endif %}>{{ label }}</button>
+      {% endfor %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="text-muted small">Klient nie ma listy kontrolnej — ustaw ją na karcie klienta (zakładka „Dokumenty”)
+    albo ustaw status dokumentów ręcznie w formularzu obok.</div>
+  {% endfor %}
+  <div class="mt-3">
+    <div class="small text-muted mb-1">Braki do skopiowania do e-maila:</div>
+    {% include "includes/copy_box.html" with text=missing_text box_id="missing-record" rows=4 empty_text="Brak braków." %}
+  </div>
+</div>

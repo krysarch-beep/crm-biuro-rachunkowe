@@ -1,0 +1,6 @@
+{% if r %}<a class="doc-cell {% if r.docs_status == 'complete' %}doc-complete{% elif r.late %}doc-late{% elif r.docs_status == 'partial' %}doc-partial{% else %}doc-missing{% endif %}"
+   href="{% url 'documents:record' r.pk %}"
+   title="{{ r.period_label }}: {{ r.get_docs_status_display }}{% if r.late %} — po terminie{% endif %}; księgowanie: {{ r.get_booking_status_display }}">
+  {% if r.docs_status == 'complete' %}✓{% elif r.docs_status == 'partial' %}½{% else %}✗{% endif %}
+  {% if r.booking_status == 'closed' %}🔒{% elif r.booking_status == 'booked' %}📗{% elif r.booking_status == 'in_progress' %}✎{% endif %}
+</a>{% else %}<a class="doc-cell doc-none" href="{% url 'documents:record_open' client.pk y m %}" title="Brak karty — kliknij, aby założyć">—</a>{% endif %}

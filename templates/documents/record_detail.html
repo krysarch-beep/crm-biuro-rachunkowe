@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dokumenty {{ record.period_label }} — {{ record.client }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Karta miesiąca {{ record.period_label }}</h1>
+<p class="mb-3">Klient: <a href="{% url 'clients:detail_tab' record.client.pk 'dokumenty' %}">{{ record.client }}</a>
+  · opiekun: {{ record.client.primary_owner }}
+  · dokumenty do: {% if record.due_date %}<strong class="{% if record.docs_status != 'complete' and record.due_date < today %}text-danger{% endif %}">{{ record.due_date|date:"d.m.Y" }}</strong>{% else %}<span class="text-muted">nie ustalono</span>{% endif %}
+  · kanał: {{ record.client.get_documents_channel_display }}</p>
+<div class="row">
+  <div class="col-lg-6">
+    <div class="form-section">{% include "documents/_record_items.html" %}</div>
+  </div>
+  <div class="col-lg-6">
+    <form method="post" class="form-section" novalidate>{% csrf_token %}
+      <h2>Stan miesiąca</h2>
+      {% include "includes/form_errors.html" %}
+      <div class="row">
+        <div class="col-md-6">{% include "includes/field.html" with field=form.docs_status %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.booking_status %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.first_received_on %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.complete_on %}</div>
+        {% if form.ksef_downloaded %}
+        <div class="col-md-6 pt-md-4">{% include "includes/field.html" with field=form.ksef_downloaded %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.ksef_downloaded_on %}</div>
+        {% endif %}
+        <div class="col-12">{% include "includes/field.html" with field=form.comment %}</div>
+      </div>
+      <button class="btn btn-primary" type="submit">Zapisz</button>
+    </form>
+    <div class="form-section">
+      <h2>Monity</h2>
+      {% for m in reminders %}
+      <div class="border-top py-1 small"><strong>{{ m.date|date:"d.m.Y" }}</strong> · {{ m.get_channel_display }} · {{ m.user }}
+        {% if m.note %}<div class="text-muted">{{ m.note }}</div>{% endif %}</div>
+      {% empty %}<div class="text-muted small mb-2">Jeszcze nie przypominano.</div>{% endfor %}
+      <form method="post" action="{% url 'documents:reminder_add' record.pk %}" class="row g-2 align-items-end mt-2" novalidate>{% csrf_token %}
+        <div class="col-md-3">{{ reminder_form.date.label_tag }}{{ reminder_form.date }}</div>
+        <div class="col-md-3">{{ reminder_form.channel.label_tag }}{{ reminder_form.channel }}</div>
+        <div class="col-md-6">{{ reminder_form.note.label_tag }}{{ reminder_form.note }}</div>
+        <div class="col-12"><button class="btn btn-outline-primary btn-sm" type="submit">Zapisz monit</button>
+          <span class="small text-muted ms-2">System niczego nie wysyła — to tylko notatka, że przypomniano.</span></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

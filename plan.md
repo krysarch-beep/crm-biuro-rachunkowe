@@ -21,7 +21,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 | 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ✔ |
 | 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ✔ |
 | 2 | Terminy i obowiązki + pulpit „mój dzień” | ✔ |
-| 3 | Dokumenty od klientów | ☐ |
+| 3 | Dokumenty od klientów | ◐ (do sprawdzenia przez właściciela) |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
 | 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ☐ |
 | 6 | Umowy i pełnomocnictwa | ☐ |
@@ -87,15 +87,18 @@ w przeglądarce na danych demo. Terminy zgodne z wyliczeniem właściciela — z
 
 ## Etap 3 — Dokumenty od klientów
 
-- [ ] Lista kontrolna oczekiwanych dokumentów per klient (z szablonami domyślnymi wg typu).
-- [ ] Karta miesiąca: status dokumentów, daty wpływu, KSeF, status księgowania.
-- [ ] Rejestr monitów (ręczne wpisy).
-- [ ] Tabela „klienci × miesiące”; lista „po terminie dostarczenia”.
-- [ ] Zbiorcza lista braków klienta do skopiowania.
-- [ ] Dokumenty na pulpicie „mój dzień”.
+- [x] Lista kontrolna oczekiwanych dokumentów per klient (z szablonami domyślnymi wg typu).
+- [x] Karta miesiąca: status dokumentów, daty wpływu, KSeF, status księgowania.
+- [x] Rejestr monitów (ręczne wpisy).
+- [x] Tabela „klienci × miesiące”; lista „po terminie dostarczenia”.
+- [x] Zbiorcza lista braków klienta do skopiowania.
+- [x] Dokumenty na pulpicie „mój dzień”.
 
 **Gotowe, gdy:** w 2 minuty da się ustalić, którzy klienci nie dostarczyli dokumentów za
 bieżący miesiąc i czego konkretnie brakuje.
+
+Stan 2026-11-29: wszystkie pozycje zrobione, 123 testy automatyczne przechodzą, sprawdzone
+w przeglądarce na danych demo. **Czeka na sprawdzenie przez właściciela** (wtedy ✔ w tabeli).
 
 ## Etap 4 — Zespół
 

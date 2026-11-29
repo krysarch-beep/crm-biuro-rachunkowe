@@ -1,0 +1,11 @@
+{% if text %}
+<textarea class="form-control copy-box mb-2" rows="{{ rows|default:6 }}" readonly id="{{ box_id }}">{{ text }}</textarea>
+<button type="button" class="btn btn-sm btn-outline-primary" onclick="
+  const box = document.getElementById('{{ box_id }}');
+  box.select();
+  const done = () => { this.textContent = 'Skopiowano ✓'; setTimeout(() => this.textContent = 'Kopiuj do schowka', 2000); };
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(box.value).then(done); }
+  else { document.execCommand('copy'); done(); }">Kopiuj do schowka</button>
+{% else %}
+<div class="text-muted small">{{ empty_text|default:"Brak braków." }}</div>
+{% endif %}

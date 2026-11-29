@@ -15,7 +15,7 @@ from .models import Client, ContactPerson
 TABS = [
     ("dane", "Dane", None, False),
     ("terminy", "Terminy", None, False),
-    ("dokumenty", "Dokumenty", 3, False),
+    ("dokumenty", "Dokumenty", None, False),
     ("umowy", "Umowy i pełnomocnictwa", 6, False),
     ("rozliczenia", "Rozliczenia", 7, True),
     ("notatki", "Notatki", None, False),
@@ -93,6 +93,10 @@ def client_detail(request, pk, tab="dane"):
         from obligations.views import client_deadlines_context
 
         context.update(client_deadlines_context(client))
+    elif tab == "dokumenty":
+        from documents.views import client_documents_context
+
+        context.update(client_documents_context(client))
     elif tab == "historia":
         context["entries"] = client.audit_entries.select_related("user")[:300]
     return render(request, "clients/client_detail.html", context)

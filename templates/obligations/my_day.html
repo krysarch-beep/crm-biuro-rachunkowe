@@ -16,4 +16,7 @@
 
 <h2 class="h5 mt-4">Najbliższe 7 dni <span class="badge text-bg-secondary">{{ upcoming|length }}</span></h2>
 {% include "obligations/_deadline_table.html" with deadlines=upcoming empty_text="Nic w najbliższym tygodniu." %}
+
+<h2 class="h5 mt-4">Moi klienci bez kompletu dokumentów po umówionym dniu <span class="badge text-bg-warning">{{ late_documents|length }}</span></h2>
+{% include "documents/_late_table.html" with records=late_documents %}
 {% endblock %}

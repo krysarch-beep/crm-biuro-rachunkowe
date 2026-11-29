@@ -21,3 +21,14 @@ button.st:hover { filter: brightness(.95); }
 .grid-table td { padding: .25rem .35rem; }
 .grid-table td.client-col { min-width: 12rem; position: sticky; left: 0; background: #fff; }
 .legend .st { margin-right: .35rem; }
+
+/* Dokumenty */
+.doc-complete { background: #d1e7dd; color: #0a3622; }
+.doc-partial { background: #fff3cd; color: #664d03; }
+.doc-missing { background: #fff; color: #212529; }
+.doc-late { background: #f8d7da; color: #58151c; font-weight: 600; }
+.doc-none { color: #adb5bd; }
+.doc-cell { display: block; text-align: center; border-radius: .3rem; padding: .1rem .2rem; font-size: .78rem;
+            text-decoration: none; border: 1px solid #dee2e6; white-space: nowrap; }
+.doc-cell:hover { filter: brightness(.95); }
+.copy-box { font-family: inherit; font-size: .9rem; }

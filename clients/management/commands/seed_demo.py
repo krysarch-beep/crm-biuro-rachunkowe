@@ -128,6 +128,34 @@ class Command(BaseCommand):
                 add_obligations(client, review_obligations(client).to_add, client.primary_owner)
         generate_deadlines()
 
+        # Dokumenty: domyślna lista kontrolna + karty za 2 ostatnie okresy z różnym stanem.
+        from django.utils import timezone
+
+        from documents.models import MonthlyRecord, MonthlyRecordItem
+        from documents.services import collection_period, create_record, load_default_items, recompute_status
+        from obligations.calendar import add_months
+
+        today = timezone.localdate()
+        current = collection_period(today)
+        previous = add_months(*current, -1)
+        demo_clients = Client.objects.filter(nip__in=[demo_nip(c[2]) for c in DEMO_CLIENTS], status=Client.Status.ACTIVE)
+        for idx, client in enumerate(demo_clients.order_by("nip")):
+            if client.document_items.exists():
+                continue
+            load_default_items(client, client.primary_owner)
+            old = create_record(client, *previous)
+            old.items.update(status=MonthlyRecordItem.Status.DELIVERED, delivered_on=today.replace(day=1))
+            recompute_status(old)
+            old.booking_status = MonthlyRecord.BookingStatus.CLOSED
+            old.save()
+            record = create_record(client, *current)
+            items = list(record.items.all())
+            delivered = items if idx % 3 == 0 else items[:1] if idx % 3 == 1 else []
+            for item in delivered:
+                item.status, item.delivered_on = MonthlyRecordItem.Status.DELIVERED, today
+                item.save()
+            recompute_status(record)
+
         self.stdout.write(self.style.SUCCESS(
             f"Gotowe. Użytkowników demo: {len(users)}, nowych klientów: {created_clients}. "
             f"Hasło kont demo jest zapisane w pliku clients/management/commands/seed_demo.py."
