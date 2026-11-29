@@ -20,7 +20,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 |---|---|---|
 | 0 | Przygotowanie: decyzje, przykładowy Excel, repozytorium | ✔ |
 | 1 | Fundament: logowanie, role, kartoteka klientów, import z Excela | ✔ |
-| 2 | Terminy i obowiązki + pulpit „mój dzień” | ◐ (do sprawdzenia przez właściciela) |
+| 2 | Terminy i obowiązki + pulpit „mój dzień” | ✔ |
 | 3 | Dokumenty od klientów | ☐ |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ☐ |
 | 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ☐ |
@@ -83,7 +83,7 @@ w przeglądarce na danych demo. Sprawdzone i zaakceptowane przez właściciela 2
 fundacja) terminy na 3 miesiące zgadzają się z ręcznym wyliczeniem właściciela.
 
 Stan 2026-11-29: wszystkie pozycje zrobione, 105 testów automatycznych przechodzi, sprawdzone
-w przeglądarce na danych demo. **Czeka na sprawdzenie terminów przez właściciela** (wtedy ✔ w tabeli).
+w przeglądarce na danych demo. Terminy zgodne z wyliczeniem właściciela — zaakceptowane 2026-11-29.
 
 ## Etap 3 — Dokumenty od klientów
 
