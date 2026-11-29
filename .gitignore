@@ -38,3 +38,6 @@ staticfiles/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Logi (np. zapis przebiegu instalacji)
+*.log
