@@ -23,7 +23,7 @@ Status etapów aktualizujemy tutaj po każdej sesji.
 | 2 | Terminy i obowiązki + pulpit „mój dzień” | ✔ |
 | 3 | Dokumenty od klientów | ✔ |
 | 4 | Zespół: zastępstwa, obciążenie, zadania ad hoc, pulpit właściciela | ✔ |
-| 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ☐ |
+| 5 | **Wdrożenie w biurze** i pilotaż (1 pełny miesiąc) | ◐ (przygotowane; instalacja odłożona) |
 | 6 | Umowy i pełnomocnictwa | ☐ |
 | 7 | Rozliczanie usług biura | ☐ |
 | 8 | Przegląd po 3 miesiącach, decyzja o dalszym rozwoju | ☐ |
@@ -129,7 +129,8 @@ Po stronie Claude (gotowe, sprawdzone próbą na danych testowych):
 
 Po stronie właściciela:
 
-- [ ] Uruchomienie `instaluj.ps1` jako administrator (na razie bez dysku USB); sprawdzenie dostępu z 6 stanowisk.
+Poniższe punkty czekają na instalację (patrz backlog):
+
 - [ ] Konta pracowników, import prawdziwych klientów, zatwierdzenie obowiązków dla każdego klienta.
 - [ ] Krótkie szkolenie zespołu (ok. 1 godz.) na podstawie ściągi.
 - [ ] **Pilotaż: jeden pełny miesiąc równolegle z dotychczasowym Excelem.**
@@ -139,6 +140,11 @@ Po stronie właściciela:
 się odstawić arkusze.
 
 ### Backlog etapu 5 (odłożone decyzją właściciela 2026-11-29)
+
+- [ ] **Instalacja na serwerze** (odłożona 2026-11-29): uruchomienie jako administrator
+      `scripts\instaluj.ps1` z zapisem przebiegu do `C:\crm kurs\instalacja.log` (polecenie —
+      rozdział 1 instrukcji właściciela); sprawdzenie dostępu z 6 stanowisk i autostartu.
+      Bez niej nie ruszą konta pracowników, import klientów, szkolenie ani pilotaż.
 
 Do zrobienia przed końcem pilotażu — bez tego nie jest spełnione kryterium MVP nr 8:
 
